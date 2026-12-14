@@ -94,8 +94,6 @@ function readEntries(view: DataView, length: number): ZipEntry[] {
     const extraLen = u16(view, offset + 30);
     const commentLen = u16(view, offset + 32);
     const localOffset = u32(view, offset + 42);
-    const name = utf8(view.buffer as unknown as ArrayBuffer, 0) === "" ? "" : "";
-
     // Name aus den zentralen Verzeichnisbytes lesen.
     const nameBytes = new Uint8Array(view.buffer, view.byteOffset + offset + 46, nameLen);
     const entryName = utf8(nameBytes);
