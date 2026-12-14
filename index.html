@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#06030f" />
+    <meta
+      name="description"
+      content="PulseGrid – ein Rhythia-inspiriertes 3x3-Multiplayer-Rhythmusspiel im Browser."
+    />
+    <title>PulseGrid – Rhythmus im 3x3-Grid</title>
+  </head>
+  <body>
+    <div id="app">
+      <section id="screen-menu" class="screen">
+        <div class="bg-orb orb-a"></div>
+        <div class="bg-orb orb-b"></div>
+        <div class="bg-orb orb-c"></div>
+        <div class="menu-wrap">
+          <header class="brand">
+            <div class="brand-mark" aria-hidden="true">
+              <span></span><span></span><span></span>
+              <span></span><span></span><span></span>
+              <span></span><span></span><span></span>
+            </div>
+            <h1>PULSE<span>GRID</span></h1>
+            <p class="tagline">Rhythmus. Reflexe. Multiplayer.</p>
+          </header>
+
+          <div class="panel menu-panel">
+            <label class="field">
+              <span>Spielername</span>
+              <input
+                id="name-input"
+                type="text"
+                maxlength="16"
+                autocomplete="nickname"
+                spellcheck="false"
+                placeholder="Dein Name"
+              />
+            </label>
+
+            <button id="btn-solo" class="btn primary wide" type="button">Solo spielen</button>
+
+            <div class="btn-row">
+              <button id="btn-host" class="btn" type="button">Raum erstellen</button>
+              <button id="btn-join-toggle" class="btn" type="button">Raum beitreten</button>
+            </div>
+
+            <div id="join-row" class="join-row hidden">
+              <input
+                id="code-input"
+                type="text"
+                maxlength="5"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder="CODE"
+                aria-label="Raumcode"
+              />
+              <button id="btn-join" class="btn primary" type="button">Beitreten</button>
+            </div>
+
+            <p id="menu-hint" class="hint">
+              Tippe die farbigen Felder, sobald die Würfel die Trefferlinie erreichen.
+            </p>
+          </div>
+
+          <footer class="menu-footer">
+            <span>Bestes Ergebnis: <b id="best-score">–</b></span>
+            <span>v0.1.0 · PeerJS Multiplayer</span>
+          </footer>
+        </div>
+      </section>
+
+      <section id="screen-lobby" class="screen hidden">
+        <div class="bg-orb orb-b"></div>
+        <div class="menu-wrap">
+          <div class="panel lobby-panel">
+            <div class="lobby-head">
+              <div>
+                <span class="eyebrow">Raumcode</span>
+                <div id="room-code" class="room-code">-----</div>
+              </div>
+              <div class="lobby-head-actions">
+                <button id="btn-copy" class="btn small" type="button">Link kopieren</button>
+                <button id="btn-leave-lobby" class="btn small ghost" type="button">Verlassen</button>
+              </div>
+            </div>
+
+            <div class="lobby-meta">
+              <span id="player-count">1/8 Spieler</span>
+              <span id="lobby-song">Neon Pulse · 140 BPM</span>
+            </div>
+
+            <ul id="player-list" class="player-list"></ul>
+
+            <div class="lobby-actions">
+              <p id="lobby-hint" class="hint"></p>
+              <div class="btn-row">
+                <button id="btn-ready" class="btn hidden" type="button">Bereit</button>
+                <button id="btn-start" class="btn primary hidden" type="button">Spiel starten</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="screen-game" class="screen game-screen hidden">
+        <div id="stage" class="stage"></div>
+
+        <div class="game-ui">
+          <div class="hud-top">
+            <div class="hud-stat">
+              <span>Score</span>
+              <b id="hud-score">0</b>
+            </div>
+            <div class="hud-stat">
+              <span>Genauigkeit</span>
+              <b id="hud-acc">100,00 %</b>
+            </div>
+            <div class="hud-stat hud-combo">
+              <span>Combo</span>
+              <b id="hud-combo">0</b>
+            </div>
+            <div class="hud-stat hud-health">
+              <span>Leben</span>
+              <div class="health-shell"><div id="hud-health" class="health-fill"></div></div>
+            </div>
+          </div>
+
+          <div class="song-line">
+            <span id="hud-song">Neon Pulse</span>
+            <div class="progress"><div id="hud-progress" class="progress-fill"></div></div>
+          </div>
+
+          <div id="judge" class="judge" aria-live="polite"></div>
+          <div id="countdown" class="countdown" aria-live="assertive"></div>
+          <div id="opponents" class="opponents"></div>
+
+          <div class="controls-hint">
+            <span>Q</span><span>W</span><span>E</span>
+            <span>A</span><span>S</span><span>D</span>
+            <span>Z</span><span>X</span><span>C</span>
+          </div>
+
+          <div id="waiting" class="waiting hidden">
+            <div class="spinner"></div>
+            <p>Warte auf die anderen …</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="screen-results" class="screen hidden">
+        <div class="bg-orb orb-a"></div>
+        <div class="menu-wrap">
+          <div class="panel results-panel">
+            <span class="eyebrow">Ergebnis</span>
+            <h2 id="results-title">Runde beendet</h2>
+            <div id="results-list" class="results-list"></div>
+            <p id="results-hint" class="hint"></p>
+            <div class="btn-row">
+              <button id="btn-again" class="btn primary" type="button">Nochmal</button>
+              <button id="btn-menu" class="btn ghost" type="button">Zum Menü</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div id="toast" class="toast" role="status"></div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
