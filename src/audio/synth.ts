@@ -1,5 +1,6 @@
 import { BEAT_SECONDS, SONG } from "../game/song";
 import type { Judgment } from "../types";
+import { playHitSound } from "./hitSounds";
 
 interface TrackEvent {
   time: number;
@@ -104,24 +105,7 @@ export class SynthTrack {
   }
 
   hit(judgment: Judgment): void {
-    if (this.ctx.state !== "running") return;
-
-    const now = this.ctx.currentTime;
-    const freq =
-      judgment === "perfect" ? 1174.66 : judgment === "great" ? 880 : judgment === "good" ? 659.25 : 110;
-    const length = judgment === "miss" ? 0.2 : 0.09;
-
-    const osc = this.ctx.createOscillator();
-    const gain = this.ctx.createGain();
-    osc.type = judgment === "miss" ? "sine" : "triangle";
-    osc.frequency.setValueAtTime(freq, now);
-    gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.exponentialRampToValueAtTime(judgment === "miss" ? 0.2 : 0.12, now + 0.006);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + length);
-    osc.connect(gain);
-    gain.connect(this.sfx);
-    osc.start(now);
-    osc.stop(now + length + 0.05);
+    playHitSound(this.ctx, this.sfx, judgment);
   }
 
   private stopTimer(): void {

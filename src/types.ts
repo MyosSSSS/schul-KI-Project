@@ -12,6 +12,9 @@ export interface Chart {
   duration: number;
   seed: number;
   notes: ChartNote[];
+  artist?: string;
+  difficulty?: string;
+  source?: "generated" | "imported";
 }
 
 export interface RunStats {

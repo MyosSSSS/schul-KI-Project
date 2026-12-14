@@ -1,4 +1,5 @@
 import type { Chart, Judgment, RunStats } from "../types";
+import type { GameTrack } from "../audio/track";
 import { SynthTrack } from "../audio/synth";
 import { InputController } from "./input";
 import { GameRenderer } from "./renderer";
@@ -15,7 +16,7 @@ export interface EngineCallbacks {
 
 export class GameEngine {
   private readonly renderer: GameRenderer;
-  private readonly synth: SynthTrack;
+  private readonly track: GameTrack;
   private readonly score: ScoreState;
   private readonly input: InputController;
 
@@ -33,9 +34,10 @@ export class GameEngine {
     private readonly ctx: AudioContext,
     private readonly chart: Chart,
     private readonly callbacks: EngineCallbacks,
+    track?: GameTrack,
   ) {
     this.renderer = new GameRenderer(container);
-    this.synth = new SynthTrack(ctx);
+    this.track = track ?? new SynthTrack(ctx);
     this.score = new ScoreState(chart.notes.length);
     this.input = new InputController(
       container,
@@ -122,7 +124,7 @@ export class GameEngine {
   private beginSong(): void {
     this.phase = "playing";
     this.audioStartAt = this.ctx.currentTime + 0.08;
-    this.synth.start(this.audioStartAt);
+    this.track.start(this.audioStartAt);
     this.callbacks.onCountdown("GO");
     this.lastStatsAt = 0;
   }
@@ -139,7 +141,7 @@ export class GameEngine {
     }
 
     this.renderer.flashPad(pad, hit.judgment);
-    this.synth.hit(hit.judgment);
+    this.track.hit(hit.judgment);
     this.callbacks.onJudgment(hit.judgment, this.score.combo);
     this.emitStats(true);
   }
@@ -159,7 +161,7 @@ export class GameEngine {
     this.phase = "done";
 
     this.score.finalize(this.chart.notes);
-    this.synth.stop();
+    this.track.stop();
 
     const stats = this.score.snapshot();
     this.callbacks.onStats(stats, 1);
@@ -173,7 +175,7 @@ export class GameEngine {
     this.disposed = true;
     cancelAnimationFrame(this.raf);
     this.input.detach();
-    this.synth.stop();
+    this.track.stop();
     this.renderer.dispose();
   }
 }
