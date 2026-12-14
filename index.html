@@ -27,47 +27,78 @@
             <p class="tagline">Rhythmus. Reflexe. Multiplayer.</p>
           </header>
 
-          <div class="panel menu-panel">
-            <label class="field">
-              <span>Spielername</span>
-              <input
-                id="name-input"
-                type="text"
-                maxlength="16"
-                autocomplete="nickname"
-                spellcheck="false"
-                placeholder="Dein Name"
-              />
-            </label>
+          <div class="menu-columns">
+            <div class="panel menu-panel">
+              <label class="field">
+                <span>Spielername</span>
+                <input
+                  id="name-input"
+                  type="text"
+                  maxlength="16"
+                  autocomplete="nickname"
+                  spellcheck="false"
+                  placeholder="Dein Name"
+                />
+              </label>
 
-            <button id="btn-solo" class="btn primary wide" type="button">Solo spielen</button>
+              <button id="btn-solo" class="btn primary wide" type="button">Solo spielen</button>
 
-            <div class="btn-row">
-              <button id="btn-host" class="btn" type="button">Raum erstellen</button>
-              <button id="btn-join-toggle" class="btn" type="button">Raum beitreten</button>
+              <div class="btn-row">
+                <button id="btn-host" class="btn" type="button">Raum erstellen</button>
+                <button id="btn-join-toggle" class="btn" type="button">Raum beitreten</button>
+              </div>
+
+              <div id="join-row" class="join-row hidden">
+                <input
+                  id="code-input"
+                  type="text"
+                  maxlength="5"
+                  autocomplete="off"
+                  spellcheck="false"
+                  placeholder="CODE"
+                  aria-label="Raumcode"
+                />
+                <button id="btn-join" class="btn primary" type="button">Beitreten</button>
+              </div>
+
+              <p id="menu-hint" class="hint">
+                Tippe die farbigen Felder, sobald die Würfel die Trefferlinie erreichen.
+              </p>
             </div>
 
-            <div id="join-row" class="join-row hidden">
-              <input
-                id="code-input"
-                type="text"
-                maxlength="5"
-                autocomplete="off"
-                spellcheck="false"
-                placeholder="CODE"
-                aria-label="Raumcode"
-              />
-              <button id="btn-join" class="btn primary" type="button">Beitreten</button>
-            </div>
+            <div class="menu-side">
+              <div class="panel import-panel">
+                <div class="panel-head">
+                  <span class="eyebrow">Rhythia-Maps</span>
+                  <button id="btn-clear-maps" class="btn small ghost hidden" type="button">
+                    Alle entfernen
+                  </button>
+                </div>
+                <label class="btn wide import-btn" for="map-input">.rhm-Map importieren</label>
+                <input id="map-input" class="hidden" type="file" accept=".rhm,.zip" multiple />
+                <ul id="map-list" class="map-list"></ul>
+                <p class="hint">
+                  Importierte Maps liegen nur im Arbeitsspeicher und verschwinden beim Neuladen der
+                  Seite. Sie werden solo gespielt.
+                </p>
+              </div>
 
-            <p id="menu-hint" class="hint">
-              Tippe die farbigen Felder, sobald die Würfel die Trefferlinie erreichen.
-            </p>
+              <div class="panel leaderboard-panel">
+                <div class="panel-head">
+                  <span class="eyebrow">Bestenliste</span>
+                  <button id="btn-clear-lb" class="btn small ghost hidden" type="button">
+                    Löschen
+                  </button>
+                </div>
+                <ol id="leaderboard-list" class="lb-list"></ol>
+                <p id="lb-empty" class="hint">Noch keine Einträge – spiele eine Runde!</p>
+              </div>
+            </div>
           </div>
 
           <footer class="menu-footer">
             <span>Bestes Ergebnis: <b id="best-score">–</b></span>
-            <span>v0.1.0 · PeerJS Multiplayer</span>
+            <span>v0.2.0 · PeerJS Multiplayer · Rhythia-Import</span>
           </footer>
         </div>
       </section>

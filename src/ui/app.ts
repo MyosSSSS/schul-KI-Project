@@ -2,14 +2,32 @@ import { GameEngine } from "../game/engine";
 import { generateChart } from "../game/chart";
 import { SONG } from "../game/song";
 import { gradeFor } from "../game/scoring";
+import { ImportedTrack } from "../audio/importedTrack";
+import type { GameTrack } from "../audio/track";
 import { GuestRoom, HostRoom } from "../net/peer";
 import {
   cleanName,
+  emptyStats,
   type RemoteScore,
   type Room,
   type RoomEvents,
   type StartPayload,
 } from "../net/protocol";
+import { chartFromRhm, parseRhm } from "../game/rhm";
+import {
+  addImportedMap,
+  clearImportedMaps,
+  findImportedMap,
+  listImportedMaps,
+  nextMapId,
+  removeImportedMap,
+} from "../game/ramMaps";
+import {
+  addLeaderboardEntry,
+  clearLeaderboard,
+  loadLeaderboard,
+  type LeaderboardEntry,
+} from "../util/leaderboard";
 import type { Chart, Judgment, LobbyPlayer, NetStats, ResultEntry, RunStats } from "../types";
 import { randomSeed } from "../util/rng";
 import { loadBest, loadName, saveBest, saveName } from "../util/storage";
@@ -30,12 +48,26 @@ const JUDGMENT_LABELS: Record<Judgment, string> = {
   miss: "DANEBEN",
 };
 
+interface BoardRow {
+  id: string;
+  name: string;
+  stats: NetStats;
+  self: boolean;
+}
+
 function formatScore(value: number): string {
   return Math.round(value).toLocaleString("de-DE");
 }
 
 function formatAccuracy(value: number): string {
   return value.toFixed(2).replace(".", ",") + " %";
+}
+
+function formatTime(seconds: number): string {
+  const total = Math.max(0, Math.round(seconds));
+  const minutes = Math.floor(total / 60);
+  const rest = total % 60;
+  return minutes + ":" + String(rest).padStart(2, "0");
 }
 
 function errorText(error: unknown): string {
@@ -65,6 +97,8 @@ export class App {
     nameInput.value = loadName();
 
     this.updateBest();
+    this.renderMapList();
+    this.renderLeaderboard();
     this.bind();
     this.applyHashInvite();
     this.showScreen("menu");
@@ -92,6 +126,43 @@ export class App {
     this.click("btn-start", () => this.hostStart());
     this.click("btn-again", () => this.again());
     this.click("btn-menu", () => this.resetToMenu());
+
+    this.click("btn-clear-maps", () => {
+      clearImportedMaps();
+      this.renderMapList();
+      this.toast("Alle importierten Maps entfernt.");
+    });
+
+    this.click("btn-clear-lb", () => {
+      clearLeaderboard();
+      this.renderLeaderboard();
+      this.toast("Bestenliste gelöscht.");
+    });
+
+    const mapInput = this.el<HTMLInputElement>("map-input");
+    mapInput.addEventListener("change", () => {
+      const files = mapInput.files;
+      mapInput.value = "";
+      void this.importMapFiles(files);
+    });
+
+    this.el("map-list").addEventListener("click", (event) => {
+      const target = event.target as HTMLElement;
+      const play = target.closest("button[data-play]");
+      if (play) {
+        const id = play.getAttribute("data-play");
+        if (id) this.playImportedMap(id);
+        return;
+      }
+      const remove = target.closest("button[data-remove]");
+      if (remove) {
+        const id = remove.getAttribute("data-remove");
+        if (id) {
+          removeImportedMap(id);
+          this.renderMapList();
+        }
+      }
+    });
 
     const nameInput = this.el<HTMLInputElement>("name-input");
     nameInput.addEventListener("input", () => {
@@ -123,10 +194,6 @@ export class App {
 
   private click(id: string, handler: () => void): void {
     this.el<HTMLButtonElement>(id).addEventListener("click", handler);
-  }
-
-  private el2(id: string): HTMLElement {
-    return this.el(id);
   }
 
   private showScreen(next: ScreenName): void {
@@ -228,7 +295,156 @@ export class App {
     this.room = null;
     this.lobbyPlayers = [];
     this.clearHash();
-    this.beginRun(randomSeed(), 3600);
+    this.beginRun(generateChart(randomSeed()), 3600);
+  }
+
+  private async importMapFiles(files: FileList | null): Promise<void> {
+    if (!files || files.length === 0) return;
+    this.readName();
+
+    let ctx: AudioContext;
+    try {
+      ctx = this.ensureAudio();
+    } catch (error) {
+      this.toast(errorText(error));
+      return;
+    }
+
+    for (const file of Array.from(files)) {
+      try {
+        const bytes = new Uint8Array(await file.arrayBuffer());
+        const parsed = await parseRhm(bytes);
+        const audioBuffer = await ctx.decodeAudioData(parsed.audio.slice().buffer as ArrayBuffer);
+        const chart = chartFromRhm(parsed.map, file.name, audioBuffer.duration);
+
+        addImportedMap({
+          id: nextMapId(),
+          fileName: file.name,
+          title: chart.title,
+          artists: chart.artist ?? "",
+          difficulty: chart.difficulty ?? "",
+          durationSec: chart.duration,
+          noteCount: chart.notes.length,
+          chart,
+          audio: audioBuffer,
+        });
+        this.toast("\"" + chart.title + "\" importiert (" + chart.notes.length + " Notes).");
+      } catch (error) {
+        this.toast(file.name + ": " + errorText(error));
+      }
+    }
+
+    this.renderMapList();
+  }
+
+  private renderMapList(): void {
+    const list = this.el("map-list");
+    list.replaceChildren();
+    const maps = listImportedMaps();
+    this.el("btn-clear-maps").classList.toggle("hidden", maps.length === 0);
+
+    if (maps.length === 0) {
+      const empty = document.createElement("li");
+      empty.className = "map-item empty";
+      empty.textContent = "Noch keine Map importiert.";
+      list.append(empty);
+      return;
+    }
+
+    for (const map of maps) {
+      const item = document.createElement("li");
+      item.className = "map-item";
+
+      const info = document.createElement("div");
+      info.className = "map-info";
+      const title = document.createElement("b");
+      title.className = "map-title";
+      title.textContent = map.title;
+      const meta = document.createElement("span");
+      meta.className = "map-meta";
+      const parts = [formatTime(map.durationSec), map.noteCount + " Notes"];
+      if (map.artists) parts.unshift(map.artists);
+      if (map.difficulty) parts.push(map.difficulty);
+      meta.textContent = parts.join(" · ");
+      info.append(title, meta);
+
+      const actions = document.createElement("div");
+      actions.className = "map-actions";
+      const play = document.createElement("button");
+      play.type = "button";
+      play.className = "btn small primary";
+      play.dataset.play = map.id;
+      play.textContent = "Spielen";
+      const del = document.createElement("button");
+      del.type = "button";
+      del.className = "btn small ghost";
+      del.dataset.remove = map.id;
+      del.setAttribute("aria-label", "Map entfernen");
+      del.textContent = "✕";
+      actions.append(play, del);
+
+      item.append(info, actions);
+      list.append(item);
+    }
+  }
+
+  private playImportedMap(id: string): void {
+    if (this.room) {
+      this.toast("Importierte Maps werden nur solo gespielt.");
+      return;
+    }
+    const map = findImportedMap(id);
+    if (!map) return;
+
+    this.readName();
+    let ctx: AudioContext;
+    try {
+      ctx = this.ensureAudio();
+    } catch (error) {
+      this.toast(errorText(error));
+      return;
+    }
+
+    this.clearHash();
+    this.beginRun(map.chart, 3600, new ImportedTrack(ctx, map.audio));
+  }
+
+  private renderLeaderboard(): void {
+    const entries = loadLeaderboard();
+    const list = this.el("leaderboard-list");
+    list.replaceChildren();
+    this.el("btn-clear-lb").classList.toggle("hidden", entries.length === 0);
+    this.el("lb-empty").classList.toggle("hidden", entries.length > 0);
+
+    entries.forEach((entry, index) => {
+      const item = document.createElement("li");
+      item.className = "lb-row" + (index < 3 ? " lb-top" : "");
+
+      const rank = document.createElement("span");
+      rank.className = "lb-rank";
+      rank.textContent = String(index + 1);
+
+      const main = document.createElement("div");
+      main.className = "lb-main";
+      const name = document.createElement("span");
+      name.className = "lb-name";
+      name.textContent = entry.name;
+      const song = document.createElement("span");
+      song.className = "lb-song";
+      song.textContent = entry.song;
+      main.append(name, song);
+
+      const score = document.createElement("span");
+      score.className = "lb-score";
+      score.textContent = formatScore(entry.score);
+
+      const accuracy = document.createElement("span");
+      accuracy.className = "lb-acc";
+      accuracy.textContent = formatAccuracy(entry.accuracy);
+
+      item.append(rank, main, score, accuracy);
+      list.append(item);
+    });
   }
 
   private async createRoom(): Promise<void> {
@@ -305,7 +521,7 @@ export class App {
     return {
       onLobby: (players) => this.onLobby(players),
       onStart: (payload) => this.onStart(payload),
-      onScores: (scores) => this.updateOpponents(scores),
+      onScores: (scores) => this.updateLiveBoard(scores),
       onResults: (entries) => this.showResults(entries),
       onError: (message) => this.toast(message),
       onClosed: (message) => this.onRoomClosed(message),
@@ -381,7 +597,7 @@ export class App {
     const isHost = room.isHost;
     const readyButton = this.el<HTMLButtonElement>("btn-ready");
     const startButton = this.el<HTMLButtonElement>("btn-start");
-    const hint = this.el2("lobby-hint");
+    const hint = this.el("lobby-hint");
 
     readyButton.classList.toggle("hidden", isHost);
     startButton.classList.toggle("hidden", !isHost);
@@ -453,15 +669,15 @@ export class App {
       this.toast("Der Host hat einen unbekannten Song gewählt.");
       return;
     }
-    this.beginRun(payload.seed, payload.countdown);
+    this.beginRun(generateChart(payload.seed), payload.countdown);
   }
 
-  private beginRun(seed: number, countdown: number): void {
+  private beginRun(chart: Chart, countdown: number, track?: GameTrack): void {
     this.disposeEngine();
     this.resultsShown = false;
     this.selfStats = null;
     this.lastCombo = 0;
-    this.chart = generateChart(seed);
+    this.chart = chart;
 
     this.showScreen("game");
     const stage = this.el("stage");
@@ -477,12 +693,18 @@ export class App {
       return;
     }
 
-    this.engine = new GameEngine(stage, ctx, this.chart, {
-      onStats: (stats, progress) => this.onStats(stats, progress),
-      onJudgment: (judgment) => this.onJudgment(judgment),
-      onCountdown: (value) => this.onCountdown(value),
-      onFinish: (stats) => this.onFinish(stats),
-    });
+    this.engine = new GameEngine(
+      stage,
+      ctx,
+      chart,
+      {
+        onStats: (stats, progress) => this.onStats(stats, progress),
+        onJudgment: (judgment) => this.onJudgment(judgment),
+        onCountdown: (value) => this.onCountdown(value),
+        onFinish: (stats) => this.onFinish(stats),
+      },
+      track,
+    );
     void this.engine.start(countdown);
   }
 
@@ -492,9 +714,8 @@ export class App {
     this.el("hud-combo").textContent = "0";
     this.el("hud-health").style.width = "100%";
     this.el("hud-progress").style.width = "0%";
-    this.el("hud-song").textContent = this.chart
-      ? this.chart.title + " · " + this.chart.bpm + " BPM"
-      : SONG.title;
+    const bpmText = this.chart && this.chart.bpm > 0 ? " · " + this.chart.bpm + " BPM" : "";
+    this.el("hud-song").textContent = (this.chart ? this.chart.title : SONG.title) + bpmText;
 
     const judge = this.el("judge");
     judge.className = "judge";
@@ -619,6 +840,17 @@ export class App {
     };
     this.selfStats = net;
     this.engine = null;
+
+    const entry: LeaderboardEntry = {
+      name: this.name,
+      score: stats.score,
+      accuracy: stats.accuracy,
+      maxCombo: stats.maxCombo,
+      song: this.chart ? this.chart.title : SONG.title,
+      failed: stats.failed,
+      timestamp: Date.now(),
+    };
+    addLeaderboardEntry(entry);
 
     if (!this.room) {
       this.showResults([this.soloEntry(stats)]);
@@ -750,48 +982,68 @@ export class App {
     }
   }
 
-  private updateOpponents(scores: RemoteScore[]): void {
+  private updateLiveBoard(scores: RemoteScore[]): void {
     const room = this.room;
     if (!room || this.screen !== "game") return;
 
-    const opponents = scores.filter((entry) => entry.id !== room.selfId);
+    const rows: BoardRow[] = [
+      { id: room.selfId, name: this.name, stats: this.selfStats ?? emptyStats(), self: true },
+    ];
+    for (const score of scores) {
+      if (score.id === room.selfId) continue;
+      rows.push({ id: score.id, name: score.name, stats: score.stats, self: false });
+    }
+    rows.sort(
+      (a, b) =>
+        b.stats.score - a.stats.score ||
+        b.stats.accuracy - a.stats.accuracy ||
+        a.name.localeCompare(b.name),
+    );
+
     const container = this.el("opponents");
     container.replaceChildren();
-    container.classList.toggle("hidden", opponents.length === 0);
+    container.classList.toggle("hidden", rows.length < 2);
+    if (rows.length < 2) return;
 
-    for (const entry of opponents) {
-      const card = document.createElement("div");
-      card.className = "opponent";
+    const head = document.createElement("div");
+    head.className = "board-head";
+    for (const label of ["#", "Spieler", "Score", "Acc", "HP"]) {
+      const cell = document.createElement("span");
+      cell.textContent = label;
+      head.append(cell);
+    }
+    container.append(head);
 
-      const top = document.createElement("div");
-      top.className = "opp-top";
+    rows.forEach((row, index) => {
+      const element = document.createElement("div");
+      element.className = "board-row" + (row.self ? " self" : "");
+
+      const rank = document.createElement("span");
+      rank.className = "board-rank";
+      rank.textContent = String(index + 1);
+
       const name = document.createElement("span");
-      name.className = "opp-name";
-      name.textContent = entry.name;
-      const score = document.createElement("b");
-      score.className = "opp-score";
-      score.textContent = formatScore(entry.stats.score);
-      top.append(name, score);
+      name.className = "board-name";
+      name.textContent = row.name + (row.self ? " (du)" : "");
 
-      const bar = document.createElement("div");
-      bar.className = "opp-bar";
-      const fill = document.createElement("div");
-      fill.className = "opp-fill";
-      fill.style.width = Math.max(0, Math.min(100, entry.stats.health)) + "%";
-      fill.classList.toggle("low", entry.stats.health < 30);
+      const score = document.createElement("b");
+      score.className = "board-score";
+      score.textContent = formatScore(row.stats.score);
+
+      const accuracy = document.createElement("span");
+      accuracy.className = "board-acc";
+      accuracy.textContent = formatAccuracy(row.stats.accuracy);
+
+      const bar = document.createElement("span");
+      bar.className = "board-bar";
+      const fill = document.createElement("span");
+      fill.className = "board-fill" + (row.stats.health < 30 ? " low" : "");
+      fill.style.width = Math.max(0, Math.min(100, row.stats.health)) + "%";
       bar.append(fill);
 
-      const meta = document.createElement("div");
-      meta.className = "opp-meta";
-      const accuracy = document.createElement("span");
-      accuracy.textContent = formatAccuracy(entry.stats.accuracy);
-      const combo = document.createElement("span");
-      combo.textContent = entry.stats.combo + "x";
-      meta.append(accuracy, combo);
-
-      card.append(top, bar, meta);
-      container.append(card);
-    }
+      element.append(rank, name, score, accuracy, bar);
+      container.append(element);
+    });
   }
 
   private again(): void {
@@ -813,6 +1065,8 @@ export class App {
     this.resultsShown = false;
     this.showScreen("menu");
     this.updateBest();
+    this.renderLeaderboard();
+    this.renderMapList();
     this.hideJoinRow();
   }
 
@@ -841,5 +1095,7 @@ export class App {
     this.hideJoinRow();
     this.showScreen("menu");
     this.updateBest();
+    this.renderLeaderboard();
+    this.renderMapList();
   }
 }
