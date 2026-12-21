@@ -4,10 +4,13 @@ $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
 $serve = Join-Path $root "serve.ps1"
 $port = 5188
-$proc = Start-Process powershell -ArgumentList @("-NoProfile", "-ExecutionPolicy", "Bypass", "-File", $serve, "-NoBrowser", "-Port", "$port") -PassThru -WindowStyle Hidden
+$outLog = Join-Path $env:TEMP "pulsegrid-serve-out.log"
+$errLog = Join-Path $env:TEMP "pulsegrid-serve-err.log"
+Remove-Item $outLog, $errLog -ErrorAction SilentlyContinue
+$proc = Start-Process powershell -ArgumentList @("-NoProfile", "-ExecutionPolicy", "Bypass", "-File", $serve, "-NoBrowser", "-Port", "$port") -PassThru -WindowStyle Hidden -RedirectStandardOutput $outLog -RedirectStandardError $errLog
 $exitCode = 0
 try {
-  $base = "http://localhost:$port"
+  $base = "http://127.0.0.1:$port"
   $ready = $false
   for ($i = 0; $i -lt 30; $i++) {
     Start-Sleep -Milliseconds 300
@@ -16,7 +19,10 @@ try {
       if ($resp.StatusCode -eq 200) { $ready = $true; break }
     } catch { }
   }
-  if (-not $ready) { throw "Server antwortet nicht auf $base/" }
+  if (-not $ready) {
+    if ($proc.HasExited) { throw "Server-Prozess ist beendet (ExitCode $($proc.ExitCode))" }
+    throw "Server antwortet nicht auf $base/"
+  }
 
   $index = (Invoke-WebRequest -UseBasicParsing "$base/" -TimeoutSec 5).Content
   if ($index -notmatch "PulseGrid") { throw "index.html enthaelt nicht PulseGrid" }
@@ -51,6 +57,15 @@ try {
 } finally {
   if ($proc -ne $null -and -not $proc.HasExited) {
     try { Stop-Process -Id $proc.Id -Force } catch { }
+  }
+  Start-Sleep -Milliseconds 300
+  if (Test-Path $outLog) {
+    $outText = [System.IO.File]::ReadAllText($outLog).Trim()
+    if ($outText.Length -gt 0) { Write-Host "--- Server-Ausgabe ---"; Write-Host $outText }
+  }
+  if (Test-Path $errLog) {
+    $errText = [System.IO.File]::ReadAllText($errLog).Trim()
+    if ($errText.Length -gt 0) { Write-Host "--- Server-Fehlerausgabe ---"; Write-Host $errText }
   }
 }
 exit $exitCode

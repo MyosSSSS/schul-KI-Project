@@ -31,7 +31,7 @@ if not exist "%~dp0serve.ps1" (
   exit /b 1
 )
 
-echo Starte lokalen Server auf http://localhost:5173 ...
+echo Starte lokalen Server auf http://127.0.0.1:5173 ...
 echo Der Server laeuft in einem eigenen Fenster und oeffnet den Browser.
 echo.
 start "PulseGrid Server" %PWSH% -NoProfile -ExecutionPolicy Bypass -File "%~dp0serve.ps1"

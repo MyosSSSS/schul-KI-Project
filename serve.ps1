@@ -68,7 +68,7 @@ try {
   exit 1
 }
 
-$url = "http://localhost:$Port/"
+$url = "http://127.0.0.1:$Port/"
 Write-Host "=========================================="
 Write-Host "  PulseGrid Server laeuft"
 Write-Host "  $url"
