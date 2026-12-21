@@ -9,6 +9,7 @@
       content="PulseGrid – ein Rhythia-inspiriertes 3x3-Multiplayer-Rhythmusspiel im Browser."
     />
     <title>PulseGrid – Rhythmus im 3x3-Grid</title>
+    <link rel="stylesheet" href="./src/style.css" />
   </head>
   <body>
     <div id="app">
@@ -200,6 +201,7 @@
       <div id="toast" class="toast" role="status"></div>
     </div>
 
-    <script type="module" src="/src/main.ts"></script>
+    <script src="./vendor/peerjs.min.js"></script>
+    <script type="module" src="./src/main.js"></script>
   </body>
 </html>
