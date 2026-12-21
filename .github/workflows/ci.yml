@@ -3,76 +3,98 @@ name: CI
 on:
   push:
     branches: [main]
+    paths:
+      - "src/**"
+      - "vendor/**"
+      - "tests/**"
+      - "index.html"
+      - "serve.ps1"
+      - "start.bat"
+      - "README.md"
+      - "docs/**"
+      - ".github/workflows/ci.yml"
   workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
-  build:
-    name: Typecheck, Parser-Test & Build
+  check:
+    name: Browser-Pruefung (Deno, Python, pwsh - ohne Node)
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Node.js einrichten
-        uses: actions/setup-node@v4
+      - name: Deno einrichten
+        id: deno
+        uses: denoland/setup-deno@v2
         with:
-          node-version: 24
+          deno-version: v2.x
 
-      - name: Abhaengigkeiten installieren
-        id: install
+      - name: .rhm-Parser testen
+        id: rhmtest
+        if: steps.deno.outcome == 'success'
         continue-on-error: true
-        run: npm install > ci-install.log 2>&1
+        run: |
+          {
+            deno --version
+            deno run tests/test-rhm.mjs
+          } > ci-rhmtest.log 2>&1
 
-      - name: TypeScript-Pruefung
-        id: typecheck
-        if: steps.install.outcome == 'success'
+      - name: JavaScript-Module pruefen
+        id: jscheck
+        if: steps.deno.outcome == 'success'
         continue-on-error: true
-        run: npm run typecheck > ci-typecheck.log 2>&1
+        run: |
+          deno check src/main.js > ci-jscheck.log 2>&1
 
-      - name: Rhythia-Parser testen
-        id: rtest
+      - name: Projektstruktur pruefen
+        id: structure
         continue-on-error: true
-        run: npm run test:rhm > ci-rtest.log 2>&1
+        run: |
+          python3 tests/check-project.py > ci-structure.log 2>&1
 
-      - name: Build
-        id: build
-        if: steps.install.outcome == 'success' && steps.typecheck.outcome == 'success'
+      - name: PowerShell-Syntax pruefen
+        id: pssyntax
         continue-on-error: true
-        run: npm run build > ci-build.log 2>&1
+        run: |
+          pwsh -NoProfile -Command '$tokens = $null; $errors = $null; foreach ($f in @("serve.ps1", "tests/windows-smoke.ps1")) { [System.Management.Automation.Language.Parser]::ParseFile($f, [ref]$tokens, [ref]$errors) | Out-Null; if ($errors.Count -gt 0) { $errors | ForEach-Object { Write-Host ($f + ": " + $_.Message) }; exit 1 } }; Write-Host "PowerShell-Syntax OK"' > ci-pssyntax.log 2>&1
 
       - name: CI-Status veroeffentlichen
         if: always()
         env:
-          INSTALL: ${{ steps.install.outcome }}
-          TYPECHECK: ${{ steps.typecheck.outcome }}
-          RTEST: ${{ steps.rtest.outcome }}
-          BUILD: ${{ steps.build.outcome }}
+          DENO_OUTCOME: ${{ steps.deno.outcome }}
+          RHMTEST_OUTCOME: ${{ steps.rhmtest.outcome }}
+          JSCHECK_OUTCOME: ${{ steps.jscheck.outcome }}
+          STRUCTURE_OUTCOME: ${{ steps.structure.outcome }}
+          PSSYNTAX_OUTCOME: ${{ steps.pssyntax.outcome }}
           COMMIT: ${{ github.sha }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           mkdir -p "$RUNNER_TEMP/ci-status"
-          node -e '
-            const fs = require("fs");
-            const read = (p) => { try { return fs.readFileSync(p, "utf8").slice(-12000); } catch { return ""; } };
-            const status = {
-              commit: process.env.COMMIT,
-              install: process.env.INSTALL,
-              typecheck: process.env.TYPECHECK,
-              rtest: process.env.RTEST,
-              build: process.env.BUILD,
-              time: new Date().toISOString(),
-              logs: {
-                install: read("ci-install.log"),
-                typecheck: read("ci-typecheck.log"),
-                rtest: read("ci-rtest.log"),
-                build: read("ci-build.log")
-              }
-            };
-            fs.writeFileSync(process.env.RUNNER_TEMP + "/ci-status/ci-status.json", JSON.stringify(status, null, 2));
-          '
+          python3 - <<'PY'
+          import datetime, json, os
+          ws = os.getcwd()
+          def read(name):
+              try:
+                  return open(os.path.join(ws, name), encoding="utf-8", errors="replace").read()[-15000:]
+              except OSError:
+                  return ""
+          status = {
+              "commit": os.environ.get("COMMIT"),
+              "deno": os.environ.get("DENO_OUTCOME"),
+              "rhmtest": os.environ.get("RHMTEST_OUTCOME"),
+              "jscheck": os.environ.get("JSCHECK_OUTCOME"),
+              "structure": os.environ.get("STRUCTURE_OUTCOME"),
+              "pssyntax": os.environ.get("PSSYNTAX_OUTCOME"),
+              "time": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+              "logs": {name: read("ci-" + name + ".log") for name in ["rhmtest", "jscheck", "structure", "pssyntax"]},
+          }
+          out = os.path.join(os.environ["RUNNER_TEMP"], "ci-status", "ci-status.json")
+          with open(out, "w", encoding="utf-8") as f:
+              json.dump(status, f, indent=2, ensure_ascii=False)
+          PY
           cd "$RUNNER_TEMP/ci-status"
           git init -q
           git checkout -q -b ci-status
@@ -80,17 +102,62 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add ci-status.json
           git commit -q -m "ci: status for $COMMIT"
-          git push -q --force "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" ci-status
+          git push -q --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" ci-status
 
       - name: Ergebnis pruefen
         if: always()
         env:
-          INSTALL: ${{ steps.install.outcome }}
-          TYPECHECK: ${{ steps.typecheck.outcome }}
-          RTEST: ${{ steps.rtest.outcome }}
-          BUILD: ${{ steps.build.outcome }}
+          DENO: ${{ steps.deno.outcome }}
+          RHMTEST: ${{ steps.rhmtest.outcome }}
+          JSCHECK: ${{ steps.jscheck.outcome }}
+          STRUCTURE: ${{ steps.structure.outcome }}
+          PSSYNTAX: ${{ steps.pssyntax.outcome }}
         run: |
-          if [ "$INSTALL" != "success" ] || [ "$TYPECHECK" != "success" ] || [ "$RTEST" != "success" ] || [ "$BUILD" != "success" ]; then
-            echo "CI fehlgeschlagen: install=$INSTALL typecheck=$TYPECHECK rtest=$RTEST build=$BUILD"
+          if [ "$DENO" != "success" ] || [ "$RHMTEST" != "success" ] || [ "$JSCHECK" != "success" ] || [ "$STRUCTURE" != "success" ] || [ "$PSSYNTAX" != "success" ]; then
+            echo "CI fehlgeschlagen: deno=$DENO rhmtest=$RHMTEST jscheck=$JSCHECK struktur=$STRUCTURE pwsh=$PSSYNTAX"
+            for f in ci-rhmtest.log ci-jscheck.log ci-structure.log ci-pssyntax.log; do
+              if [ -f "$f" ]; then echo "== $f =="; cat "$f"; fi
+            done
             exit 1
           fi
+          echo "CI erfolgreich: Parser-Test, JS-Pruefung, Projektstruktur und PowerShell-Syntax OK."
+
+  windows-smoke:
+    name: PowerShell-Server (Windows)
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Server starten und ausliefern testen
+        id: smoke
+        continue-on-error: true
+        shell: powershell
+        run: |
+          & powershell -NoProfile -ExecutionPolicy Bypass -File tests/windows-smoke.ps1 *> ci-windows.log
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+
+      - name: Windows-Status veroeffentlichen
+        if: always()
+        env:
+          SMOKE_OUTCOME: ${{ steps.smoke.outcome }}
+          COMMIT: ${{ github.sha }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: powershell
+        run: |
+          $log = ""
+          if (Test-Path "ci-windows.log") { $log = [System.IO.File]::ReadAllText((Join-Path (Get-Location) "ci-windows.log")) }
+          $status = [ordered]@{ commit = $env:COMMIT; smoke = $env:SMOKE_OUTCOME; log = $log }
+          $dir = Join-Path $env:RUNNER_TEMP "ci-windows-status"
+          New-Item -ItemType Directory -Force -Path $dir | Out-Null
+          $json = $status | ConvertTo-Json -Depth 4
+          [System.IO.File]::WriteAllText((Join-Path $dir "ci-windows.json"), $json, (New-Object System.Text.UTF8Encoding($false)))
+          Set-Location $dir
+          git init -q
+          git checkout -q -b ci-windows-status
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ci-windows.json
+          git commit -q -m "windows status for $($env:COMMIT)"
+          $remote = "https://x-access-token:" + $env:GH_TOKEN + "@github.com/" + $env:GITHUB_REPOSITORY + ".git"
+          git push -q --force $remote ci-windows-status
