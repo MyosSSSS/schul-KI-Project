@@ -31,6 +31,7 @@ export class GameRenderer {
     clock = new THREE.Clock();
     resizeObserver;
     shake = 0;
+    hoveredPad = null;
     disposed = false;
     constructor(container) {
         this.container = container;
@@ -191,9 +192,10 @@ export class GameRenderer {
         for (let i = 0; i < 9; i++) {
             this.flash[i] = Math.max(0, this.flash[i] - delta * 3.6);
             const value = this.flash[i];
-            this.padMaterials[i].emissiveIntensity = 0.18 + value * 1.7;
-            this.ringMaterials[i].opacity = 0.22 + value * 0.7;
-            this.ringMeshes[i].scale.setScalar(1 + value * 0.1);
+            const hovered = this.hoveredPad === i;
+            this.padMaterials[i].emissiveIntensity = (hovered ? 0.55 : 0.18) + value * 1.7;
+            this.ringMaterials[i].opacity = Math.min(1, (hovered ? 0.85 : 0.22) + value * 0.7);
+            this.ringMeshes[i].scale.setScalar((hovered ? 1.06 : 1) + value * 0.1);
         }
         if (notes && judged) {
             this.syncNotes(notes, time, judged, travel);
@@ -261,9 +263,14 @@ export class GameRenderer {
     pulsePad(pad) {
         this.flash[pad] = Math.max(this.flash[pad] ?? 0, 0.3);
     }
+    setHoveredPad(pad) {
+        this.hoveredPad = pad;
+    }
     padFromScreen(clientX, clientY) {
         const rect = this.renderer.domElement.getBoundingClientRect();
         if (rect.width === 0 || rect.height === 0)
+            return null;
+        if (clientX < rect.left || clientX > rect.right || clientY < rect.top || clientY > rect.bottom)
             return null;
         this.pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
         this.pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
