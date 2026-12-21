@@ -594,6 +594,8 @@ input[type="text"]:focus {
   width: 100% !important;
   height: 100% !important;
   display: block;
+  cursor: crosshair;
+  touch-action: none;
 }
 
 .game-ui {
@@ -816,21 +818,15 @@ input[type="text"]:focus {
   bottom: 18px;
   left: 50%;
   transform: translateX(-50%);
-  display: flex;
-  gap: 6px;
-}
-
-.controls-hint span {
-  width: 30px;
-  height: 30px;
-  display: grid;
-  place-items: center;
+  padding: 7px 14px;
   background: rgba(8, 4, 20, 0.55);
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: 999px;
   font-size: 0.78rem;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--muted);
+  white-space: nowrap;
+  pointer-events: none;
 }
 
 .waiting {

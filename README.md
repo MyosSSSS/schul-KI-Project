@@ -10,7 +10,7 @@ Browser-ES-Modulen; Three.js und PeerJS liegen lokal in vendor/.
 
 ## Features
 
-- **3x3-Grid**: Fallende Würfel auf neun Feldern, getippt per Tastatur, Maus oder Touch
+- **3x3-Grid**: Fallende Würfel auf neun Feldern – Treffer per Hover (Mauszeiger oder Finger aufs Feld, kein Klicken)
 - **Multiplayer**: Serverlose Runde über WebRTC/PeerJS, Host-Raum mit 5-stelligem Code
 - **Live-Rangliste im Song**: Während des Songs sieht jeder, wer gerade vorn liegt
 - **Bestenliste**: Lokale Top-10 aller Runden (localStorage), plus Ergebnisrangliste nach jedem Song
@@ -39,10 +39,10 @@ file:// funktioniert nicht, weil Browser ES-Module dort blockieren.
 
 ## Steuerung
 
-| Taste | Feld |
-|-------|------|
-| Q W E / A S D / Z X C | 3x3-Grid (auch Nummernblock 7-9 / 4-6 / 1-3) |
-| Maus / Touch | Direkt auf die Felder tippen |
+- **Maus**: Mauszeiger über das Feld bewegen, auf das der Würfel fällt – Treffer kommen automatisch, ein Klick ist nicht nötig.
+- **Touch**: Finger auf das Feld legen/halten und mitziehen – Treffer kommen ebenfalls automatisch.
+
+Das Spiel folgt dem Rhythia-Prinzip: Es wird nur gehovert, nichts geklickt und keine Tasten gedrückt.
 
 ## Multiplayer
 
