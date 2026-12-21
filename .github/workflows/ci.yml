@@ -41,11 +41,11 @@ jobs:
       - name: CI-Status veroeffentlichen
         if: always()
         env:
-          INSTALL: ${ steps.install.outcome }
-          TYPECHECK: ${ steps.typecheck.outcome }
-          BUILD: ${ steps.build.outcome }
-          COMMIT: ${ github.sha }
-          GH_TOKEN: ${ secrets.GITHUB_TOKEN }
+          INSTALL: ${{ steps.install.outcome }}
+          TYPECHECK: ${{ steps.typecheck.outcome }}
+          BUILD: ${{ steps.build.outcome }}
+          COMMIT: ${{ github.sha }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           mkdir -p "$RUNNER_TEMP/ci-status"
           node -e '
@@ -77,9 +77,9 @@ jobs:
       - name: Ergebnis pruefen
         if: always()
         env:
-          INSTALL: ${ steps.install.outcome }
-          TYPECHECK: ${ steps.typecheck.outcome }
-          BUILD: ${ steps.build.outcome }
+          INSTALL: ${{ steps.install.outcome }}
+          TYPECHECK: ${{ steps.typecheck.outcome }}
+          BUILD: ${{ steps.build.outcome }}
         run: |
           if [ "$INSTALL" != "success" ] || [ "$TYPECHECK" != "success" ] || [ "$BUILD" != "success" ]; then
             echo "CI fehlgeschlagen: install=$INSTALL typecheck=$TYPECHECK build=$BUILD"
