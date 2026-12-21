@@ -18,6 +18,7 @@
 | 14 | CI-Status auf eigenem Branch | Der letzte CI-Lauf inkl. Logs ist per API/MCP unter ci-status.json lesbar, ohne main mit Status-Commits zu füllen | Badge auf main, kein Reporting |
 | 15 | CI ohne Node.js/npm | GitHub Actions mit Deno 2, pwsh und Windows-PowerShell-Smoke-Test; nur Werkzeuge, die zum Projekt passen | Node-basierte CI |
 | 16 | Bibliotheken lokal statt CDN | Offline-/Schulnetz-tauglich, keine Drittanbieter-Anfragen zur Laufzeit; PeerJS als UMD global, Three.js als ES-Modul | CDN, Import Maps von unpkg |
+| 17 | Hover-Gameplay ohne Klicken/Tastatur | Rhythia-Prinzip 1:1: Zeiger auf das Feld genügt, Treffer werden automatisch im Timing-Fenster ausgelöst; eingebauter Song ohne Akkorde | Klick-/Tastatur-Steuerung wie zuvor |
 
 ## Bewusst nicht (yet) umgesetzt
 

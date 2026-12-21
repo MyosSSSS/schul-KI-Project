@@ -2,24 +2,36 @@
 
 ## Grundprinzip
 
-PulseGrid ist ein 3x3-Rhythmusspiel im Stil von Rhythia/Sound Space:
+PulseGrid ist ein 3x3-Rhythmusspiel im Stil von Rhythia:
 Notes fallen als leuchtende Würfel auf ein Grid aus neun Feldern.
-Triffst du ein Feld, sobald der Würfel die Trefferlinie erreicht,
-gibt es Punkte und Combo.
+Statt zu klicken oder Tasten zu drücken, bewegst du den Zeiger über das
+Feld, auf das der Würfel fällt. Liegt der Zeiger im richtigen Moment auf
+dem passenden Feld, wird die Note automatisch getroffen – Punkte und
+Combo gibt es ohne jeden Klick.
 
 ## Steuerung
 
-- **Tastatur**: Q W E / A S D / Z X C (oder Nummernblock 7-9 / 4-6 / 1-3)
-- **Maus / Touch**: Direkt auf ein Feld tippen (Raycast auf das 3D-Feld)
+- **Maus**: Mauszeiger über das Zielfeld bewegen (Raycast auf das 3D-Feld).
+  Kein Klick nötig – das aktuell gehoverte Feld leuchtet stärker.
+- **Touch**: Finger auf das Feld legen/halten und mitziehen; beim Loslassen
+  endet der Hover.
+- **Tastatur**: entfällt – die früheren Tasten QWE/ASD/ZXC sind durch das
+  reine Hover-Gameplay ersetzt.
 
 ## Timing-Fenster
 
-| Urteil | Fenster | Punkte |
-|--------|---------|--------|
-| PERFEKT | +/- 45 ms | 300 |
-| SUPER | +/- 90 ms | 200 |
-| GUT | +/- 140 ms | 100 |
-| DANEBEN | verpasst | 0, Combo-Verlust, -7.5 Leben |
+Ein Treffer wird automatisch ausgelöst, sobald der Zeiger auf dem passenden
+Feld liegt und die Note das Trefferfenster erreicht. Wer den Zeiger
+rechtzeitig positioniert hat (bis 45 ms vor der Note), bekommt PERFEKT.
+Kommt der Zeiger später auf dem Feld an, wird entsprechend schlechter
+bewertet:
+
+| Urteil | Zeiger-Ankunft | Punkte |
+|--------|----------------|--------|
+| PERFEKT | bis 45 ms vor bis 45 ms nach der Note (oder früher positioniert) | 300 |
+| SUPER | 45–90 ms zu spät | 200 |
+| GUT | 90–140 ms zu spät | 100 |
+| DANEBEN | Zeiger nicht auf dem Feld (ab 140 ms) | 0, Combo-Verlust, -7.5 Leben |
 
 Der Score wird mit Combo multipliziert: bis zu +150 % bei Combo 100+.
 
@@ -52,6 +64,12 @@ Der Score wird mit Combo multipliziert: bis zu +150 % bei Combo 100+.
 Der eingebaute Song erzeugt Charts deterministisch aus einem Seed
 (mulberry32-RNG). Im Multiplayer teilt der Host nur den Seed, damit
 alle Teilnehmer dasselbe Chart spielen.
+
+Weil ein einzelner Zeiger immer nur ein Feld gleichzeitig hoveren kann,
+verzichtet der eingebaute Song auf Akkorde (gleichzeitige Notes auf
+verschiedenen Feldern) – so bleibt jede Runde rein per Hover spielbar.
+Importierte Maps mit Akkorden bleiben spielbar, erfordern aber einen sehr
+schnellen Schlenker zwischen den Feldern.
 
 ## Bestenliste
 

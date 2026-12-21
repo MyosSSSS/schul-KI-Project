@@ -7,7 +7,8 @@
 - [x] Deterministische Chart-Generierung (mulberry32, Patterns, Sektionen)
 - [x] Prozeduraler Song "Neon Pulse" (Kick/Snare/Hats/Bass/Pads/Lead + Delay)
 - [x] 3D-Renderer: 9 Pads, fallende Würfel, Glow, Sternenfeld, Kamera-Shake
-- [x] Eingabe: QWE/ASD/ZXC, Nummernblock, Maus/Touch per Raycast
+- [x] Eingabe: Hover per Maus/Touch (Raycast aufs 3D-Feld, kein Klicken – Rhythia-Prinzip)
+- [x] Hover-Highlight auf dem aktiven Feld, Crosshair-Cursor, eingebauter Song ohne Akkorde
 - [x] Engine: Countdown, sample-genau Timing, Miss-Erkennung, Fail/Finish
 - [x] Scoring: Windows, Combo-Multiplikator, Leben, Grades
 - [x] Multiplayer: HostRoom/GuestRoom (PeerJS), Lobby, Ready, Start, Rematch

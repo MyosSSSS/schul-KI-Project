@@ -15,7 +15,7 @@ Browser
  |     Menü / Lobby / HUD / Live-Rangliste / Ergebnisse / Import
  +-- src/game/engine.js ......... Spiel-Loop (Countdown, Timing, Miss-Erkennung)
  |     +-- renderer.js .......... Three.js-Szene (Pads, Notes, Kamera, Glow)
- |     +-- input.js ............. Tastatur + Pointer (9 Pads)
+ |     +-- input.js ............. Hover-Eingabe per Pointer (9 Pads, kein Klick)
  |     +-- scoring.js ........... Windows, Combo, Leben, Grades
  |     +-- chart.js ............. deterministische Chart-Generierung (Seed)
  |     +-- song.js .............. Song-Konstanten (BPM, Takte, Dauer)
