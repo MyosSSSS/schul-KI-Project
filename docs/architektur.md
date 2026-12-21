@@ -2,43 +2,59 @@
 
 ## Überblick
 
+PulseGrid ist ein reines Browser-Projekt ohne Build-Schritt: native
+ES-Module, Three.js und PeerJS lokal in vendor/. Es gibt weder Node.js
+noch npm, TypeScript oder einen Bundler.
+
 ~~~text
 Browser
- +-- index.html ................ Screens & feste Element-IDs
- +-- src/main.ts ............... Einstieg, new App(#app)
- +-- src/ui/app.ts ............. Bildschirmlogik & Verdrahtung
- |     Menu / Lobby / HUD / Live-Rangliste / Ergebnisse / Import
- +-- src/game/engine.ts ........ Spiel-Loop (Countdown, Timing, Miss-Erkennung)
- |     +-- renderer.ts ......... Three.js-Szene (Pads, Notes, Kamera, Glow)
- |     +-- input.ts ............ Tastatur + Pointer (9 Pads)
- |     +-- scoring.ts .......... Windows, Combo, Leben, Grades
- |     +-- chart.ts ............ deterministische Chart-Generierung (Seed)
+ +-- index.html ................. Screens, feste Element-IDs, CSS-Link, PeerJS-Script
+ +-- src/style.css .............. Neon-Theme (wird direkt geladen)
+ +-- src/main.js ................ Einstieg, new App(#app)
+ +-- src/ui/app.js .............. Bildschirmlogik & Verdrahtung
+ |     Menü / Lobby / HUD / Live-Rangliste / Ergebnisse / Import
+ +-- src/game/engine.js ......... Spiel-Loop (Countdown, Timing, Miss-Erkennung)
+ |     +-- renderer.js .......... Three.js-Szene (Pads, Notes, Kamera, Glow)
+ |     +-- input.js ............. Tastatur + Pointer (9 Pads)
+ |     +-- scoring.js ........... Windows, Combo, Leben, Grades
+ |     +-- chart.js ............. deterministische Chart-Generierung (Seed)
+ |     +-- song.js .............. Song-Konstanten (BPM, Takte, Dauer)
  +-- src/audio/
- |     +-- track.ts ............ GameTrack-Interface (Abstraktion)
- |     +-- synth.ts ............ "Neon Pulse" (prozedural, Web Audio)
- |     +-- importedTrack.ts .... AudioBuffer-Wiedergabe für .rhm-Maps
- |     +-- hitSounds.ts ........ gemeinsame Treffer-Sounds
- +-- src/game/rhm.ts ........... ZIP-Reader + .rhm-Map-Parser + Chart-Umsetzung
- +-- src/game/ramMaps.ts ....... RAM-Verwaltung importierter Maps
+ |     +-- track.js ............. GameTrack (gemeinsame Schnittstelle)
+ |     +-- synth.js ............. "Neon Pulse" (prozedural, Web Audio)
+ |     +-- importedTrack.js ..... AudioBuffer-Wiedergabe für .rhm-Maps
+ |     +-- hitSounds.js ......... gemeinsame Treffer-Sounds
+ +-- src/game/rhm.js ............ ZIP-Reader + .rhm-Map-Parser + Chart-Umsetzung
+ +-- src/game/ramMaps.js ........ RAM-Verwaltung importierter Maps
  +-- src/net/
- |     +-- protocol.ts ......... Nachrichtentypen, Validierung, Raumcodes
- |     +-- peer.ts ............. HostRoom / GuestRoom (PeerJS)
+ |     +-- protocol.js .......... Nachrichtenformate, Validierung, Raumcodes
+ |     +-- peer.js .............. HostRoom / GuestRoom (PeerJS)
  +-- src/util/
-       +-- rng.ts .............. mulberry32, randomSeed
-       +-- storage.ts .......... Name/Bestwert (localStorage)
-       +-- leaderboard.ts ...... lokale Top-10 (localStorage)
- +-- scripts/test-rhm.mjs ....... Parser-Test (Node 24, ohne Framework)
- +-- .github/workflows/ci.yml ... CI inkl. Statusdatei auf Branch ci-status
+       +-- rng.js ............... mulberry32, randomSeed
+       +-- storage.js ........... Name/Bestwert (localStorage)
+       +-- leaderboard.js ....... lokale Top-10 (localStorage)
+ +-- vendor/
+ |     +-- three.module.min.js .. Three.js r170 (ES-Modul, lokal)
+ |     +-- peerjs.min.js ........ PeerJS 1.5.4 (UMD-Bundle, global Peer)
+ +-- serve.ps1 .................. Lokaler Static-Server (PowerShell, TcpListener, 127.0.0.1)
+ +-- start.bat .................. Windows-Schnellstart (ruft serve.ps1 auf)
+ +-- tests/test-rhm.mjs ......... Parser-Test (Deno 2, nur Browser-APIs)
+ +-- tests/check-project.mjs .... Struktur- und Import-Prüfung (Deno 2)
+ +-- tests/ci-status.mjs ........ CI-Statusdatei (Deno 2)
+ +-- tests/windows-smoke.ps1 .... Server-Smoke-Test (Windows PowerShell)
+ +-- .github/workflows/ci.yml ... CI (Deno + pwsh + Windows-Smoke), Status auf Branch ci-status
 ~~~
 
 ## Wichtige Schnittstellen
 
-- **GameTrack** (src/audio/track.ts): start(at) / stop() / hit(judgment).
-  Die Engine kennt nur dieses Interface – so spielen SynthTrack und
+- **GameTrack** (src/audio/track.js): start(at) / stop() / hit(judgment).
+  Die Engine kennt nur diese Schnittstelle – so spielen SynthTrack und
   ImportedTrack austauschbar im selben Loop.
-- **Chart** (src/types.ts): id, title, bpm, duration, seed, notes[]
-  plus optionale Metadaten (artist, difficulty, source).
-- **Room** (src/net/protocol.ts): einheitliche Oberfläche für Host und Gast;
+- **Chart-Objekt** (erzeugt von src/game/chart.js und src/game/rhm.js):
+  id, title, bpm, duration, seed, notes[] plus optionale Metadaten
+  (artist, difficulty, source). Die früheren TypeScript-Typen wurden
+  entfernt; die Datenformen sind hier dokumentiert.
+- **Room** (src/net/protocol.js): einheitliche Oberfläche für Host und Gast;
   die UI unterscheidet nur über isHost.
 
 ## Timing
@@ -61,10 +77,24 @@ Three.js mit ACESFilmicToneMapping, Emissive-Pads, additive Glows,
 Sternenfeld und Kamera-Shake bei Miss. Aufgelöst wird über
 ResizeObserver; dispose() räumt Geometrien, Materialien und Texturen ab.
 
+## Ohne Node.js / Build
+
+- Die Module werden unter ihren echten Pfaden vom statischen Server geladen.
+- src/game/renderer.js importiert Three.js relativ aus
+  ../../vendor/three.module.min.js.
+- src/net/peer.js nutzt das globale Peer, das vendor/peerjs.min.js
+  per klassischem Script-Tag vor dem Modul-Einstieg lädt.
+- Es gibt keine Transpilation, kein Bundling und keine node_modules.
 
 ## Tests
 
-scripts/test-rhm.mjs baut ein synthetisches .rhm-ZIP und prüft
-parseRhm/chartFromRhm (Titel, Mapper, Schwierigkeit, Noten, Deflate,
-Dubletten, Dauer, Fehlerfälle). Der Test nutzt nur Node-Bordmittel und
-natives Type-Stripping (Node 24 in der CI).
+tests/test-rhm.mjs baut ein synthetisches .rhm-ZIP (mit CompressionStream
+"deflate-raw" und eigener CRC32-Implementierung) und prüft parseRhm/chartFromRhm
+(Titel, Mapper, Schwierigkeit, Noten, Deflate, Dubletten, Dauer, Fehlerfälle).
+Der Test nutzt ausschließlich Browser-APIs und läuft in Deno 2.
+
+tests/check-project.mjs prüft die Projektstruktur (Dateien vorhanden, lokale
+Imports auflösbar, keine TypeScript-/Node-/npm-Altlasten, index.html bindet
+CSS, PeerJS und main.js lokal ein). Die CI führt zusätzlich deno check
+src/main.js, eine PowerShell-Syntaxprüfung für serve.ps1 und
+tests/windows-smoke.ps1 sowie einen echten Windows-Smoke-Test des Servers aus.
