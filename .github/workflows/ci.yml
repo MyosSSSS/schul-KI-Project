@@ -20,7 +20,7 @@ permissions:
 
 jobs:
   check:
-    name: Browser-Pruefung (Deno, Python, pwsh - ohne Node)
+    name: Browser-Pruefung (Deno, pwsh - ohne Node)
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -51,9 +51,10 @@ jobs:
 
       - name: Projektstruktur pruefen
         id: structure
+        if: steps.deno.outcome == 'success'
         continue-on-error: true
         run: |
-          python3 tests/check-project.py > ci-structure.log 2>&1
+          deno run --allow-read tests/check-project.mjs > ci-structure.log 2>&1
 
       - name: PowerShell-Syntax pruefen
         id: pssyntax
@@ -73,28 +74,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           mkdir -p "$RUNNER_TEMP/ci-status"
-          python3 - <<'PY'
-          import datetime, json, os
-          ws = os.getcwd()
-          def read(name):
-              try:
-                  return open(os.path.join(ws, name), encoding="utf-8", errors="replace").read()[-15000:]
-              except OSError:
-                  return ""
-          status = {
-              "commit": os.environ.get("COMMIT"),
-              "deno": os.environ.get("DENO_OUTCOME"),
-              "rhmtest": os.environ.get("RHMTEST_OUTCOME"),
-              "jscheck": os.environ.get("JSCHECK_OUTCOME"),
-              "structure": os.environ.get("STRUCTURE_OUTCOME"),
-              "pssyntax": os.environ.get("PSSYNTAX_OUTCOME"),
-              "time": datetime.datetime.now(datetime.timezone.utc).isoformat(),
-              "logs": {name: read("ci-" + name + ".log") for name in ["rhmtest", "jscheck", "structure", "pssyntax"]},
-          }
-          out = os.path.join(os.environ["RUNNER_TEMP"], "ci-status", "ci-status.json")
-          with open(out, "w", encoding="utf-8") as f:
-              json.dump(status, f, indent=2, ensure_ascii=False)
-          PY
+          deno run --allow-env --allow-read --allow-write tests/ci-status.mjs "$RUNNER_TEMP/ci-status/ci-status.json"
           cd "$RUNNER_TEMP/ci-status"
           git init -q
           git checkout -q -b ci-status
