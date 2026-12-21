@@ -22,15 +22,18 @@ Browser-ES-Modulen; Three.js und PeerJS liegen lokal in vendor/.
 
 1. Repository herunterladen (ZIP entpacken) oder klonen
 2. Doppelklick auf **start.bat** – startet einen kleinen PowerShell-Server
-   und öffnet http://localhost:5173 im Standardbrowser
+   und öffnet http://127.0.0.1:5173 im Standardbrowser
 
 Voraussetzungen: Windows mit PowerShell (ab Windows 10 vorinstalliert) und ein
 moderner Browser. Es wird nichts installiert.
 
-Alternativ: serve.ps1 direkt starten (~~~powershell
+Alternativ serve.ps1 direkt starten:
+
+~~~powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File serve.ps1
-~~~) oder den Ordner mit
-einem beliebigen statischen Webserver ausliefern. Wichtig ist nur, dass
+~~~
+
+Oder den Ordner mit einem beliebigen statischen Webserver ausliefern. Wichtig ist nur, dass
 index.html, src/, vendor/ und docs/ zusammen bleiben. Direktes Öffnen per
 file:// funktioniert nicht, weil Browser ES-Module dort blockieren.
 

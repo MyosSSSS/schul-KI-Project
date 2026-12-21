@@ -33,5 +33,5 @@ PulseGrid hat drei Ebenen des Vergleichens:
 ## Datenschutz
 
 Alle Bestenlisten-Daten bleiben im lokalen Browser. Es gibt keine
-Server-Speicherung und keine Uebertragung von Namen an Dritte; im
+Server-Speicherung und keine Übertragung von Namen an Dritte; im
 Multiplayer sichtbar ist nur der selbst gewählte Spielername.

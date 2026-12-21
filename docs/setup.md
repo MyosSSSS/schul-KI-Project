@@ -18,7 +18,7 @@ Das Skript:
 
 1. Prüft, ob PowerShell verfügbar ist (powershell oder pwsh)
 2. Startet serve.ps1 in einem eigenen Fenster (bindet nur an 127.0.0.1:5173)
-3. Der Server öffnet http://localhost:5173 automatisch im Standardbrowser
+3. Der Server öffnet http://127.0.0.1:5173 automatisch im Standardbrowser
 
 Das Server-Fenster offen lassen, solange gespielt wird; zum Beenden einfach
 das Fenster "PulseGrid Server" schließen.
@@ -33,7 +33,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File serve.ps1
 pwsh -File serve.ps1
 ~~~
 
-Danach im Browser öffnen: http://localhost:5173
+Danach im Browser öffnen: http://127.0.0.1:5173
 
 Wichtig: index.html nicht direkt per Doppelklick (file://) öffnen –
 Browser blockieren ES-Module und WebRTC-Zugriffe in diesem Fall.

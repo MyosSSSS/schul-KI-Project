@@ -16,7 +16,7 @@
 | 12 | start.bat + serve.ps1 statt Anleitung-only | Ein-Klick-Start auf Windows ohne Zusatzsoftware; PowerShell ist vorinstalliert; TcpListener braucht keine Adminrechte | Nur manuelle Server-Anleitung |
 | 13 | Parser-Test ohne Test-Framework | tests/test-rhm.mjs nutzt nur Browser-APIs (Blob, CompressionStream, DecompressionStream, Response) und läuft in Deno 2 | Vitest, Jest (benötigen Node) |
 | 14 | CI-Status auf eigenem Branch | Der letzte CI-Lauf inkl. Logs ist per API/MCP unter ci-status.json lesbar, ohne main mit Status-Commits zu füllen | Badge auf main, kein Reporting |
-| 15 | CI ohne Node und ohne Python | GitHub Actions mit Deno 2, pwsh und Windows-PowerShell-Smoke-Test; nur Werkzeuge, die zum Projekt passen | Node-basierte CI, Python-Skripte |
+| 15 | CI ohne Node.js/npm | GitHub Actions mit Deno 2, pwsh und Windows-PowerShell-Smoke-Test; nur Werkzeuge, die zum Projekt passen | Node-basierte CI |
 | 16 | Bibliotheken lokal statt CDN | Offline-/Schulnetz-tauglich, keine Drittanbieter-Anfragen zur Laufzeit; PeerJS als UMD global, Three.js als ES-Modul | CDN, Import Maps von unpkg |
 
 ## Bewusst nicht (yet) umgesetzt

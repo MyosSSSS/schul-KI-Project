@@ -6,7 +6,7 @@ eigene Server aus. Der Host autoritativ verwaltet den Raum.
 ## Rollen
 
 - **Host**: erstellt einen Peer mit der ID pg-RAUMCODE (5 Zeichen aus
-  A-Z ohne I/O plus 2-9), akzeptiert bis zu 7 Gaste und startet Runden.
+  A-Z ohne I/O plus 2-9), akzeptiert bis zu 7 Gäste und startet Runden.
 - **Gast**: verbindet sich direkt auf den Host-Peer.
 
 ## Nachrichtenrichtung
@@ -20,7 +20,7 @@ Gast an Host (ClientMessage):
 | progress | stats | Live-Statistiken während des Songs |
 | finished | stats | Endstatistik nach dem Song |
 
-Host an Gaste (HostMessage):
+Host an Gäste (HostMessage):
 
 | t | Inhalt | Zweck |
 |---|--------|-------|
@@ -61,8 +61,8 @@ Ergebnisse sammelt und die Rangliste baut.
 - PeerJS-Fehler (Raum nicht gefunden, Server nicht erreichbar, WebRTC
   fehlt) werden als deutsche Toast-Meldungen angezeigt.
 
-## Einschrankung
+## Einschränkung
 
 Importierte Rhythia-Maps werden bewusst **nicht** im Multiplayer geteilt
-(audiodatei + Urheberrecht + Payloadgröße). Multiplayer läuft immer
+(Audiodatei + Urheberrecht + Payloadgröße). Multiplayer läuft immer
 mit dem eingebauten Song "Neon Pulse".
