@@ -8,8 +8,8 @@ Bestenliste und Import echter Rhythia-Maps (.rhm).
 ## Features
 
 - **3x3-Grid**: Fallende Würfel auf neun Feldern, getippt per Tastatur, Maus oder Touch
-- **Multiplayer**: Serverlose Runde uber WebRTC/PeerJS, Host-Raum mit 5-stelligem Code
-- **Live-Rangliste im Song**: Wahrend des Songs sieht jeder, wer gerade vorn liegt
+- **Multiplayer**: Serverlose Runde über WebRTC/PeerJS, Host-Raum mit 5-stelligem Code
+- **Live-Rangliste im Song**: Während des Songs sieht jeder, wer gerade vorn liegt
 - **Bestenliste**: Lokale Top-10 aller Runden (localStorage), plus Ergebnisrangliste nach jedem Song
 - **Rhythia-Map-Import**: Echte .rhm-Maps einlesen (Notes + Audiodatei), nur im RAM, solo spielbar
 - **Eingebauter Song**: "Neon Pulse", komplett prozedural per Web Audio erzeugt (keine Lizenzkosten)
@@ -47,7 +47,7 @@ Details: [docs/multiplayer.md](docs/multiplayer.md)
 ## Rhythia-Maps importieren
 
 1. Im Hauptmenu unter **Rhythia-Maps** auf **.rhm-Map importieren** klicken
-2. Eine echte Rhythia-Map auswahlen (.rhm – ein ZIP mit map-JSON und Audiodatei)
+2. Eine echte Rhythia-Map auswählen (.rhm – ein ZIP mit map-JSON und Audiodatei)
 3. Die Map erscheint in der Liste und lässt sich direkt solo spielen
 
 Die importierte Map liegt **nur im Arbeitsspeicher**: Nach dem Neuladen der Seite
@@ -65,6 +65,7 @@ ist sie weg. Details und Einschrankungen: [docs/rhythia-import.md](docs/rhythia-
 
 ~~~text
 index.html            UI-Markup (Screens: Menu, Lobby, Spiel, Ergebnis)
+vite.config.ts        Fester Dev-Port 5173 und relatives Build-Basisverzeichnis
 start.bat             Windows-Schnellstart (npm install + Dev-Server + Browser)
 scripts/test-rhm.mjs  Automatischer Parser-Test für .rhm-Dateien (CI)
 src/main.ts           Einstiegspunkt
@@ -81,7 +82,7 @@ docs/                 Projekt-Dokumentation
 ~~~bash
 npm run dev         # Dev-Server mit Hot Reload
 npm run build       # Produktions-Build nach dist/
-npm run typecheck   # TypeScript-Prufung
+npm run typecheck   # TypeScript-Prüfung
 ~~~
 
 Zusätzlich gibt es einen Parser-Test für echte .rhm-Maps:

@@ -66,5 +66,5 @@ ResizeObserver; dispose() räumt Geometrien, Materialien und Texturen ab.
 
 scripts/test-rhm.mjs baut ein synthetisches .rhm-ZIP und prüft
 parseRhm/chartFromRhm (Titel, Mapper, Schwierigkeit, Noten, Deflate,
-Dubletten, Dauer, Fehlerfaelle). Der Test nutzt nur Node-Bordmittel und
+Dubletten, Dauer, Fehlerfälle). Der Test nutzt nur Node-Bordmittel und
 natives Type-Stripping (Node 24 in der CI).

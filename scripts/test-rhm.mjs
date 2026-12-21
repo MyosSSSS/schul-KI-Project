@@ -101,19 +101,27 @@ assert.equal(chart.source, "imported");
 assert.equal(chart.duration, 12);
 assert.deepEqual(chart.notes.map((note) => note.time), [0, 0.5, 1, 1.5]);
 assert.deepEqual(chart.notes.map((note) => note.pad), [0, 1, 8, 4]);
+// Die doppelte Note bei 500 ms wurde entfernt (5 Notes in der Map, 4 im Chart).
+assert.equal(chart.notes.length, 4);
 
-// Kuerzere Audiodatei: Dauer wird auf die letzte Note + 1 s ausgedehnt.
-const shortChart = chartFromRhm(parsed.map, "test.rhm", 2);
-assert.equal(shortChart.duration, 12);
+// Ohne Map-Dauer gilt: Dauer = max(Audiolänge, letzte Note + 1 s).
+const shortChart = chartFromRhm({ ...parsed.map, durationSec: 0 }, "test.rhm", 2);
+assert.equal(shortChart.duration, 2.5);
 
-// Fehlerfaelle
+// Eine längere deklarierte Map-Dauer gewinnt gegenüber Audio und letzter Note.
+assert.equal(chartFromRhm(parsed.map, "test.rhm", 2).duration, 12);
+
+// Fehlerfälle
 await assert.rejects(() => parseRhm(new Uint8Array([1, 2, 3])), /zu klein/);
 
 const noAudio = makeZip([{ name: "map", data: Buffer.from(JSON.stringify(mapJson), "utf8"), method: 8 }]);
 await assert.rejects(() => parseRhm(new Uint8Array(noAudio)), /Audiodatei/);
 
 const emptyMap = { ...mapJson, Notes: [] };
-const noNotes = makeZip([{ name: "map", data: Buffer.from(JSON.stringify(emptyMap), "utf8"), method: 8 }]);
+const noNotes = makeZip([
+  { name: "map", data: Buffer.from(JSON.stringify(emptyMap), "utf8"), method: 8 },
+  { name: "audio", data: audioBytes, method: 0 },
+]);
 await assert.rejects(() => parseRhm(new Uint8Array(noNotes)), /keine Notes/);
 
 // Unbekanntes Komprimierungsverfahren (method 9)

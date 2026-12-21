@@ -15,7 +15,7 @@
 | 11 | UI-Sprache Deutsch | Zielgruppe ist das Schulprojekt | i18n-System |
 | 12 | start.bat statt Anleitung-only | Ein-Klick-Start für Schulklassen-Rechner | PowerShell-Skript |
 | 13 | Parser-Test ohne Test-Framework | Node 24 führt TypeScript nativ aus; ein schlankes assert-Skript prüft .rhm ohne zusätzliche Abhängigkeiten | Vitest, Jest |
-| 14 | CI-Status auf eigenem Branch | Der letzte CI-Lauf inkl. Logs ist per API/MCP unter ci-status.json lesbar, ohne main mit Status-Commits zu fuellen | Badge auf main, kein Reporting |
+| 14 | CI-Status auf eigenem Branch | Der letzte CI-Lauf inkl. Logs ist per API/MCP unter ci-status.json lesbar, ohne main mit Status-Commits zu füllen | Badge auf main, kein Reporting |
 
 ## Bewusst nicht (yet) umgesetzt
 

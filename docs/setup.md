@@ -15,7 +15,7 @@
 
 Das Skript:
 
-1. Pruft, ob Node.js installiert ist
+1. Prüft, ob Node.js installiert ist
 2. Installiert beim ersten Start die Abhangigkeiten (npm install)
 3. Startet den Vite-Dev-Server in einem eigenen Fenster
 4. Offnet nach kurzer Wartezeit http://localhost:5173 im Standardbrowser
@@ -27,7 +27,7 @@ npm install
 npm run dev
 ~~~
 
-Danach im Browser offnen: http://localhost:5173
+Danach im Browser öffnen: http://localhost:5173
 
 ## Produktions-Build
 
@@ -41,14 +41,14 @@ npm run preview    # serviert dist/ lokal
 - Audio startet im Browser erst nach der ersten Nutzerinteraktion (Klick).
   PulseGrid erzeugt den AudioContext deshalb erst bei "Solo spielen",
   "Raum erstellen" oder "Raum beitreten".
-- Für GitHub Pages benotigt ein privates Repository einen paid GitHub-Plan;
-  lokal uber start.bat oder npm run dev gibt es diese Einschrankung nicht.
+- Für GitHub Pages benötigt ein privates Repository einen paid GitHub-Plan;
+  lokal über start.bat oder npm run dev gibt es diese Einschrankung nicht.
 
 
 ## Tests & CI
 
 - npm run test:rhm prüft den .rhm-Parser mit einem synthetischen ZIP-Archiv.
-  Dafuer wird Node 22.18+ oder 24 benötigt (natives Type-Stripping).
+  Dafür wird Node 22.18+ oder 24 benötigt (natives Type-Stripping).
 - Die GitHub-Actions-CI (.github/workflows/ci.yml) führt npm install,
   npm run typecheck, npm run test:rhm und npm run build aus.
 - Nach jedem Push auf main veröffentlicht die CI ihren Status unter dem

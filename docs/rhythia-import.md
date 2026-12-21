@@ -5,7 +5,7 @@ PulseGrid kann echte Rhythia-Maps direkt im Browser lesen und spielbar machen.
 ## So geht's
 
 1. Hauptmenu -> Panel **Rhythia-Maps**
-2. **.rhm-Map importieren** klicken und eine oder mehrere .rhm-Dateien wahlen
+2. **.rhm-Map importieren** klicken und eine oder mehrere .rhm-Dateien wählen
 3. Die Map erscheint in der Liste (Titel, Länge, Note-Anzahl)
 4. **Spielen** startet die Map sofort solo
 
@@ -65,7 +65,7 @@ und prüft:
 - Parsen von Titel, Mappern, Schwierigkeit und Noten
 - Dekompression über DecompressionStream
 - Entfernen doppelter Noten und Runden von X/Y auf das 3x3-Grid
-- Dauerberechnung aus Audiolaenge, Map-Dauer und letzter Note
+- Dauerberechnung aus Audiolänge, Map-Dauer und letzter Note
 - Fehlermeldungen bei zu kleinen Dateien, fehlendem Audio, leeren Maps
   und unbekanntem Komprimierungsverfahren
 

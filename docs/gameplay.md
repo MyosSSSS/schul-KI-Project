@@ -58,5 +58,5 @@ alle Teilnehmer dasselbe Chart spielen.
 - **Live im Song** (Multiplayer): sortierte Rangliste aller Spieler
   mit Score, Genauigkeit und Leben, aktualisiert mehrfach pro Sekunde.
 - **Nach dem Song**: Ergebnisrangliste mit Platz, Grade, Score, Genauigkeit, Combo.
-- **Dauerhaft lokal**: Top-10 uber alle Runden im Browser (localStorage),
+- **Dauerhaft lokal**: Top-10 über alle Runden im Browser (localStorage),
   siehe bestenliste.md.
