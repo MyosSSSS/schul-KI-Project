@@ -3,6 +3,9 @@
 Ein Rhythia-inspiriertes 3x3-Rhythmusspiel für den Browser – mit Multiplayer,
 Bestenliste und Import echter Rhythia-Maps (.rhm).
 
+**Kein Node.js, kein npm, kein Build-Schritt:** Das Spiel besteht aus nativen
+Browser-ES-Modulen; Three.js und PeerJS liegen lokal in vendor/.
+
 ![Status](https://img.shields.io/badge/status-Schulprojekt-blue)
 
 ## Features
@@ -17,16 +20,19 @@ Bestenliste und Import echter Rhythia-Maps (.rhm).
 
 ## Schnellstart (Windows)
 
-1. [Node.js](https://nodejs.org) installieren (LTS reicht)
-2. Doppelklick auf **start.bat** – installiert beim ersten Mal die Abhangigkeiten,
-   startet den Dev-Server und öffnet http://localhost:5173 im Browser
+1. Repository herunterladen (ZIP entpacken) oder klonen
+2. Doppelklick auf **start.bat** – startet einen kleinen PowerShell-Server
+   und öffnet http://localhost:5173 im Standardbrowser
 
-Alternativ manuell:
+Voraussetzungen: Windows mit PowerShell (ab Windows 10 vorinstalliert) und ein
+moderner Browser. Es wird nichts installiert.
 
-~~~bash
-npm install
-npm run dev
-~~~
+Alternativ: serve.ps1 direkt starten (~~~powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File serve.ps1
+~~~) oder den Ordner mit
+einem beliebigen statischen Webserver ausliefern. Wichtig ist nur, dass
+index.html, src/, vendor/ und docs/ zusammen bleiben. Direktes Öffnen per
+file:// funktioniert nicht, weil Browser ES-Module dort blockieren.
 
 ## Steuerung
 
@@ -39,19 +45,19 @@ npm run dev
 
 1. Spieler A: **Raum erstellen** – es erscheint ein Code wie K7X2M
 2. Link kopieren und an Freunde schicken (oder Code weitergeben)
-3. Spieler B: **Raum beitreten**, Code eingeben, **Bereit** drucken
-4. Der Host startet die Runde – gespielt wird denselben deterministischen Chart
+3. Spieler B: **Raum beitreten**, Code eingeben, **Bereit** drücken
+4. Der Host startet die Runde – gespielt wird dasselbe deterministische Chart
 
 Details: [docs/multiplayer.md](docs/multiplayer.md)
 
 ## Rhythia-Maps importieren
 
-1. Im Hauptmenu unter **Rhythia-Maps** auf **.rhm-Map importieren** klicken
+1. Im Hauptmenü unter **Rhythia-Maps** auf **.rhm-Map importieren** klicken
 2. Eine echte Rhythia-Map auswählen (.rhm – ein ZIP mit map-JSON und Audiodatei)
 3. Die Map erscheint in der Liste und lässt sich direkt solo spielen
 
 Die importierte Map liegt **nur im Arbeitsspeicher**: Nach dem Neuladen der Seite
-ist sie weg. Details und Einschrankungen: [docs/rhythia-import.md](docs/rhythia-import.md)
+ist sie weg. Details und Einschränkungen: [docs/rhythia-import.md](docs/rhythia-import.md)
 
 ## Bestenliste
 
@@ -64,39 +70,46 @@ ist sie weg. Details und Einschrankungen: [docs/rhythia-import.md](docs/rhythia-
 ## Projektstruktur
 
 ~~~text
-index.html            UI-Markup (Screens: Menu, Lobby, Spiel, Ergebnis)
-vite.config.ts        Fester Dev-Port 5173 und relatives Build-Basisverzeichnis
-start.bat             Windows-Schnellstart (npm install + Dev-Server + Browser)
-scripts/test-rhm.mjs  Automatischer Parser-Test für .rhm-Dateien (CI)
-src/main.ts           Einstiegspunkt
-src/ui/app.ts         Bildschirmlogik: Menu, Lobby, HUD, Live-Rangliste, Import
-src/game/             Engine, Renderer (Three.js), Chart-Generierung, Scoring
-src/audio/            Prozeduraler Song, importierte Audio-Tracks, Treffer-Sounds
-src/net/              PeerJS-Raume (Host/Gast) und Protokoll
-src/util/             RNG, localStorage, Bestenliste
-docs/                 Projekt-Dokumentation
+index.html                 UI-Markup (Screens: Menü, Lobby, Spiel, Ergebnis) + Einbindung der Module
+start.bat                  Windows-Schnellstart (ruft serve.ps1 auf)
+serve.ps1                  Lokaler Static-Server (PowerShell, nur 127.0.0.1:5173)
+vendor/three.module.min.js Three.js r170 (lokal, kein CDN)
+vendor/peerjs.min.js       PeerJS 1.5.4 (lokal, kein CDN)
+src/main.js                Einstiegspunkt (Browser-ES-Modul)
+src/ui/app.js              Bildschirmlogik: Menü, Lobby, HUD, Live-Rangliste, Import
+src/game/                  Engine, Renderer (Three.js), Chart-Generierung, Scoring, .rhm-Parser
+src/audio/                 Prozeduraler Song, importierte Audio-Tracks, Treffer-Sounds
+src/net/                   PeerJS-Räume (Host/Gast) und Protokoll
+src/util/                  RNG, localStorage, Bestenliste
+tests/                     Parser-Test (Deno), Projektprüfung (Deno), Windows-Smoke-Test (PowerShell)
+docs/                      Projekt-Dokumentation
 ~~~
 
 ## Entwicklung
 
-~~~bash
-npm run dev         # Dev-Server mit Hot Reload
-npm run build       # Produktions-Build nach dist/
-npm run typecheck   # TypeScript-Prüfung
-~~~
+Editieren und im Browser neu laden – ein Build-Schritt ist nicht nötig.
+Für Multiplayer/Web-Audio bitte über start.bat bzw. HTTP ausliefern.
 
-Zusätzlich gibt es einen Parser-Test für echte .rhm-Maps:
+Tests (optional, ohne Node/npm – nur Deno 2 für die beiden Deno-Skripte):
 
 ~~~bash
-npm run test:rhm    # prüft den .rhm-Parser (Node 22.18+ oder 24)
+deno run tests/test-rhm.mjs                 # prüft den .rhm-Parser (nur Browser-APIs)
+deno run --allow-read tests/check-project.mjs  # prüft Struktur, Imports und Altlasten
 ~~~
 
 Die CI (GitHub Actions) führt bei jedem Push auf main aus:
-npm install, npm run typecheck, npm run test:rhm und npm run build.
+
+- deno run tests/test-rhm.mjs (Parser-Test mit synthetischem ZIP)
+- deno check src/main.js (Syntax-/Modulprüfung)
+- deno run --allow-read tests/check-project.mjs (Projektstruktur, lokale Imports, keine Altlasten)
+- PowerShell-Syntaxprüfung für serve.ps1 und tests/windows-smoke.ps1 (pwsh)
+- Windows-Smoke-Test: startet serve.ps1 und prüft die Auslieferung über HTTP
+
 Konfiguration: [.github/workflows/ci.yml](.github/workflows/ci.yml)
 
 Den jeweils letzten CI-Status (inklusive Logs) veröffentlicht die CI als
-ci-status.json auf dem Branch ci-status.
+ci-status.json auf dem Branch ci-status (Windows-Smoke-Test: ci-windows.json
+auf dem Branch ci-windows-status).
 
 ## Dokumentation
 
