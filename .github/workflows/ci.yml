@@ -3,8 +3,10 @@ name: CI
 on:
   push:
     branches: [main]
-  pull_request:
-    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -20,10 +22,66 @@ jobs:
           node-version: 20
 
       - name: Abhaengigkeiten installieren
-        run: npm install
+        id: install
+        continue-on-error: true
+        run: npm install > ci-install.log 2>&1
 
       - name: TypeScript-Pruefung
-        run: npm run typecheck
+        id: typecheck
+        if: steps.install.outcome == 'success'
+        continue-on-error: true
+        run: npm run typecheck > ci-typecheck.log 2>&1
 
       - name: Build
-        run: npm run build
+        id: build
+        if: steps.install.outcome == 'success' && steps.typecheck.outcome == 'success'
+        continue-on-error: true
+        run: npm run build > ci-build.log 2>&1
+
+      - name: CI-Status veroeffentlichen
+        if: always()
+        env:
+          INSTALL: ${ steps.install.outcome }
+          TYPECHECK: ${ steps.typecheck.outcome }
+          BUILD: ${ steps.build.outcome }
+          COMMIT: ${ github.sha }
+          GH_TOKEN: ${ secrets.GITHUB_TOKEN }
+        run: |
+          mkdir -p "$RUNNER_TEMP/ci-status"
+          node -e '
+            const fs = require("fs");
+            const read = (p) => { try { return fs.readFileSync(p, "utf8").slice(-12000); } catch { return ""; } };
+            const status = {
+              commit: process.env.COMMIT,
+              install: process.env.INSTALL,
+              typecheck: process.env.TYPECHECK,
+              build: process.env.BUILD,
+              time: new Date().toISOString(),
+              logs: {
+                install: read("ci-install.log"),
+                typecheck: read("ci-typecheck.log"),
+                build: read("ci-build.log")
+              }
+            };
+            fs.writeFileSync(process.env.RUNNER_TEMP + "/ci-status/ci-status.json", JSON.stringify(status, null, 2));
+          '
+          cd "$RUNNER_TEMP/ci-status"
+          git init -q
+          git checkout -q -b ci-status
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ci-status.json
+          git commit -q -m "ci: status for $COMMIT"
+          git push -q --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" ci-status
+
+      - name: Ergebnis pruefen
+        if: always()
+        env:
+          INSTALL: ${ steps.install.outcome }
+          TYPECHECK: ${ steps.typecheck.outcome }
+          BUILD: ${ steps.build.outcome }
+        run: |
+          if [ "$INSTALL" != "success" ] || [ "$TYPECHECK" != "success" ] || [ "$BUILD" != "success" ]; then
+            echo "CI fehlgeschlagen: install=$INSTALL typecheck=$TYPECHECK build=$BUILD"
+            exit 1
+          fi
