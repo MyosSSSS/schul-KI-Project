@@ -41,14 +41,10 @@ export function generateChart(seed) {
             lastPad = pad;
             const time = beat * BEAT_SECONDS;
             pushNote(notes, time, pad);
-            const chordChance = section >= 2 ? 0.22 : section === 1 ? 0.1 : 0.04;
-            if (rand() < chordChance) {
-                let second = Math.floor(rand() * 9);
-                if (second === pad)
-                    second = (second + 4) % 9;
-                pushNote(notes, time, second);
-            }
-            if (section === 2 && step % 2 === 1 && rand() < 0.18 && beat + 0.5 < endBeat) {
+            // Hover-Gameplay: keine Akkorde. Ghost-Notes nur, wenn der
+            // naechste Step frei ist, damit pro Zeitpunkt genau eine Note faellt.
+            const nextStepFree = step + 1 < pattern.length && pattern[step + 1] === 0;
+            if (section === 2 && step % 2 === 1 && nextStepFree && rand() < 0.18 && beat + 0.5 < endBeat) {
                 const ghostPad = (pad + 2 + Math.floor(rand() * 3)) % 9;
                 pushNote(notes, time + BEAT_SECONDS * 0.5, ghostPad);
             }

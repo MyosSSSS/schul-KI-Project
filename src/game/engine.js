@@ -26,7 +26,7 @@ export class GameEngine {
         this.renderer = new GameRenderer(container);
         this.track = track ?? new SynthTrack(ctx);
         this.score = new ScoreState(chart.notes.length);
-        this.input = new InputController(container, (pad) => this.handlePad(pad), (x, y) => this.renderer.padFromScreen(x, y));
+        this.input = new InputController((x, y) => this.renderer.padFromScreen(x, y), (pad) => this.renderer.setHoveredPad(pad));
         this.input.attach();
     }
     async start(countdownMs) {
@@ -73,6 +73,7 @@ export class GameEngine {
                 void this.ctx.resume();
             }
             const time = this.songTime;
+            this.updateHover(time);
             const missed = this.score.update(this.chart.notes, time);
             if (missed.length > 0) {
                 for (const note of missed) {
@@ -102,21 +103,25 @@ export class GameEngine {
         this.callbacks.onCountdown("GO");
         this.lastStatsAt = 0;
     }
-    handlePad(pad) {
-        if (this.phase !== "playing")
-            return;
-        const time = this.songTime;
+    updateHover(time) {
         if (time < -0.1)
             return;
-        const hit = this.score.tryHit(this.chart.notes, pad, time);
-        if (!hit) {
-            this.renderer.pulsePad(pad);
+        const pad = this.input.hoveredPad;
+        if (pad === null)
             return;
+        let hitAny = false;
+        for (;;) {
+            const hit = this.score.tryHover(this.chart.notes, pad, time);
+            if (!hit)
+                break;
+            this.renderer.flashPad(pad, hit.judgment);
+            this.track.hit(hit.judgment);
+            this.callbacks.onJudgment(hit.judgment, this.score.combo);
+            hitAny = true;
         }
-        this.renderer.flashPad(pad, hit.judgment);
-        this.track.hit(hit.judgment);
-        this.callbacks.onJudgment(hit.judgment, this.score.combo);
-        this.emitStats(true);
+        if (hitAny) {
+            this.emitStats(true);
+        }
     }
     emitStats(force) {
         const now = performance.now();

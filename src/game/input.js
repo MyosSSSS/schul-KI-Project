@@ -1,64 +1,77 @@
-const KEY_MAP = {
-    KeyQ: 0,
-    KeyW: 1,
-    KeyE: 2,
-    KeyA: 3,
-    KeyS: 4,
-    KeyD: 5,
-    KeyZ: 6,
-    KeyX: 7,
-    KeyC: 8,
-    Numpad7: 0,
-    Numpad8: 1,
-    Numpad9: 2,
-    Numpad4: 3,
-    Numpad5: 4,
-    Numpad6: 5,
-    Numpad1: 6,
-    Numpad2: 7,
-    Numpad3: 8,
-};
 export class InputController {
-    target;
-    onPad;
     resolvePad;
-    onKeyDown;
+    onHover;
+    hoveredPad = null;
+    activeTouch = null;
+    onPointerMove;
     onPointerDown;
-    constructor(target, onPad, resolvePad) {
-        this.target = target;
-        this.onPad = onPad;
+    onPointerUp;
+    onPointerOut;
+    onBlur;
+    constructor(resolvePad, onHover) {
         this.resolvePad = resolvePad;
-        this.onKeyDown = (event) => {
-            if (event.repeat || event.ctrlKey || event.metaKey || event.altKey)
-                return;
-            const element = event.target;
-            if (element instanceof HTMLInputElement ||
-                element instanceof HTMLTextAreaElement ||
-                (element instanceof HTMLElement && element.isContentEditable)) {
-                return;
+        this.onHover = onHover;
+        this.onPointerMove = (event) => {
+            if (event.pointerType === "touch") {
+                if (this.activeTouch !== null && event.pointerId !== this.activeTouch)
+                    return;
+                this.activeTouch = event.pointerId;
+                if (event.cancelable)
+                    event.preventDefault();
             }
-            const pad = KEY_MAP[event.code];
-            if (pad === undefined)
-                return;
-            event.preventDefault();
-            this.onPad(pad);
+            this.update(event.clientX, event.clientY);
         };
         this.onPointerDown = (event) => {
-            if (event.button !== 0)
+            if (event.pointerType === "mouse")
                 return;
-            const pad = this.resolvePad(event.clientX, event.clientY);
-            if (pad === null)
+            if (this.activeTouch !== null && event.pointerId !== this.activeTouch)
                 return;
-            event.preventDefault();
-            this.onPad(pad);
+            this.activeTouch = event.pointerId;
+            if (event.cancelable)
+                event.preventDefault();
+            this.update(event.clientX, event.clientY);
+        };
+        this.onPointerUp = (event) => {
+            if (event.pointerType === "mouse" || event.pointerId !== this.activeTouch)
+                return;
+            this.activeTouch = null;
+            this.setHoveredPad(null);
+        };
+        this.onPointerOut = (event) => {
+            if (event.relatedTarget || event.pointerType === "touch")
+                return;
+            this.setHoveredPad(null);
+        };
+        this.onBlur = () => {
+            this.activeTouch = null;
+            this.setHoveredPad(null);
         };
     }
+    update(clientX, clientY) {
+        this.setHoveredPad(this.resolvePad(clientX, clientY));
+    }
+    setHoveredPad(pad) {
+        if (pad === this.hoveredPad)
+            return;
+        this.hoveredPad = pad;
+        this.onHover(pad);
+    }
     attach() {
-        window.addEventListener("keydown", this.onKeyDown);
-        this.target.addEventListener("pointerdown", this.onPointerDown);
+        window.addEventListener("pointermove", this.onPointerMove, { passive: false });
+        window.addEventListener("pointerdown", this.onPointerDown, { passive: false });
+        window.addEventListener("pointerup", this.onPointerUp);
+        window.addEventListener("pointercancel", this.onPointerUp);
+        window.addEventListener("pointerout", this.onPointerOut);
+        window.addEventListener("blur", this.onBlur);
     }
     detach() {
-        window.removeEventListener("keydown", this.onKeyDown);
-        this.target.removeEventListener("pointerdown", this.onPointerDown);
+        window.removeEventListener("pointermove", this.onPointerMove);
+        window.removeEventListener("pointerdown", this.onPointerDown);
+        window.removeEventListener("pointerup", this.onPointerUp);
+        window.removeEventListener("pointercancel", this.onPointerUp);
+        window.removeEventListener("pointerout", this.onPointerOut);
+        window.removeEventListener("blur", this.onBlur);
+        this.activeTouch = null;
+        this.setHoveredPad(null);
     }
 }

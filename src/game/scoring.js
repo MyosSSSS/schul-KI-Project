@@ -34,7 +34,7 @@ export class ScoreState {
         this.total = total;
         this.judged = new Uint8Array(total);
     }
-    tryHit(notes, pad, time) {
+    tryHover(notes, pad, time) {
         if (this.failed)
             return null;
         let bestIndex = -1;
@@ -42,11 +42,13 @@ export class ScoreState {
         for (let i = this.cursor; i < notes.length; i++) {
             const note = notes[i];
             const delta = note.time - time;
-            if (delta > WINDOWS.good)
+            if (delta > WINDOWS.perfect)
                 break;
             if (this.judged[i] || note.pad !== pad)
                 continue;
-            if (Math.abs(delta) <= WINDOWS.good && Math.abs(delta) < Math.abs(bestDelta)) {
+            if (delta < -WINDOWS.good)
+                continue;
+            if (Math.abs(delta) < Math.abs(bestDelta)) {
                 bestDelta = delta;
                 bestIndex = i;
             }
