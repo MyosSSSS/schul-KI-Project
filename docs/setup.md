@@ -4,7 +4,7 @@
 
 - **Node.js** ab Version 18 (empfohlen: aktuelle LTS von https://nodejs.org)
 - Ein moderner Browser (Chrome, Edge oder Firefox; Safari 16.4+)
-- Fur Multiplayer: Internetverbindung (PeerJS-Signalisierung + WebRTC)
+- Für Multiplayer: Internetverbindung (PeerJS-Signalisierung + WebRTC)
 
 ## Windows: start.bat
 
@@ -41,5 +41,15 @@ npm run preview    # serviert dist/ lokal
 - Audio startet im Browser erst nach der ersten Nutzerinteraktion (Klick).
   PulseGrid erzeugt den AudioContext deshalb erst bei "Solo spielen",
   "Raum erstellen" oder "Raum beitreten".
-- Fur GitHub Pages benotigt ein privates Repository einen paid GitHub-Plan;
+- Für GitHub Pages benotigt ein privates Repository einen paid GitHub-Plan;
   lokal uber start.bat oder npm run dev gibt es diese Einschrankung nicht.
+
+
+## Tests & CI
+
+- npm run test:rhm prüft den .rhm-Parser mit einem synthetischen ZIP-Archiv.
+  Dafuer wird Node 22.18+ oder 24 benötigt (natives Type-Stripping).
+- Die GitHub-Actions-CI (.github/workflows/ci.yml) führt npm install,
+  npm run typecheck, npm run test:rhm und npm run build aus.
+- Nach jedem Push auf main veröffentlicht die CI ihren Status unter dem
+  Branch ci-status (Datei ci-status.json mit Ergebnissen und Logs).

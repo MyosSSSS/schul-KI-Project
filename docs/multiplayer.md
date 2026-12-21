@@ -17,7 +17,7 @@ Gast an Host (ClientMessage):
 |---|--------|-------|
 | hello | name | Am Raum anmelden |
 | ready | bool | Bereit-Status umschalten |
-| progress | stats | Live-Statistiken wahrend des Songs |
+| progress | stats | Live-Statistiken während des Songs |
 | finished | stats | Endstatistik nach dem Song |
 
 Host an Gaste (HostMessage):
@@ -28,7 +28,7 @@ Host an Gaste (HostMessage):
 | start | seed, countdown, songId | Rundenstart mit Chart-Seed |
 | scores | scores[] | Live-Rangliste alle 200 ms |
 | results | entries[] | Endrangliste nach der Runde |
-| error | message | Verstaendliche Fehlermeldung |
+| error | message | Verständliche Fehlermeldung |
 
 ## Ablauf einer Runde
 
@@ -64,5 +64,5 @@ Ergebnisse sammelt und die Rangliste baut.
 ## Einschrankung
 
 Importierte Rhythia-Maps werden bewusst **nicht** im Multiplayer geteilt
-(audiodatei + Urheberrecht + Payloadgroesse). Multiplayer laeuft immer
+(audiodatei + Urheberrecht + Payloadgröße). Multiplayer läuft immer
 mit dem eingebauten Song "Neon Pulse".

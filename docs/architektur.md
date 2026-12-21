@@ -1,6 +1,6 @@
 # Architektur
 
-## Uberblick
+## Überblick
 
 ~~~text
 Browser
@@ -16,7 +16,7 @@ Browser
  +-- src/audio/
  |     +-- track.ts ............ GameTrack-Interface (Abstraktion)
  |     +-- synth.ts ............ "Neon Pulse" (prozedural, Web Audio)
- |     +-- importedTrack.ts .... AudioBuffer-Wiedergabe fuer .rhm-Maps
+ |     +-- importedTrack.ts .... AudioBuffer-Wiedergabe für .rhm-Maps
  |     +-- hitSounds.ts ........ gemeinsame Treffer-Sounds
  +-- src/game/rhm.ts ........... ZIP-Reader + .rhm-Map-Parser + Chart-Umsetzung
  +-- src/game/ramMaps.ts ....... RAM-Verwaltung importierter Maps
@@ -27,6 +27,8 @@ Browser
        +-- rng.ts .............. mulberry32, randomSeed
        +-- storage.ts .......... Name/Bestwert (localStorage)
        +-- leaderboard.ts ...... lokale Top-10 (localStorage)
+ +-- scripts/test-rhm.mjs ....... Parser-Test (Node 24, ohne Framework)
+ +-- .github/workflows/ci.yml ... CI inkl. Statusdatei auf Branch ci-status
 ~~~
 
 ## Wichtige Schnittstellen
@@ -36,25 +38,33 @@ Browser
   ImportedTrack austauschbar im selben Loop.
 - **Chart** (src/types.ts): id, title, bpm, duration, seed, notes[]
   plus optionale Metadaten (artist, difficulty, source).
-- **Room** (src/net/protocol.ts): einheitliche Oberflaeche fuer Host und Gast;
-  die UI unterscheidet nur ueber isHost.
+- **Room** (src/net/protocol.ts): einheitliche Oberfläche für Host und Gast;
+  die UI unterscheidet nur über isHost.
 
 ## Timing
 
 - Songzeit = AudioContext.currentTime - audioStartAt (sample-genau,
-  unabhaengig von rAF-Jitter)
-- Notes werden ueber einen Cursor in ScoreState als "verpasst" markiert,
+  unabhängig von rAF-Jitter)
+- Notes werden über einen Cursor in ScoreState als "verpasst" markiert,
   sobald songTime > note.time + 140 ms
-- Renderer positioniert Notes aus der Fallhoehe progressiv zur songTime
+- Renderer positioniert Notes aus der Fallhöhe progressiv zur songTime
 
 ## Multiplayer-Datenfluss
 
 Host ist autoritativ: Lobby-Zustand, Rundenstart (Seed), Score-Broadcast
-(200 ms) und Ergebnisverteilung laufen ausschliesslich ueber ihn. Gaeste
+(200 ms) und Ergebnisverteilung laufen ausschließlich über ihn. Gäste
 senden nur ready/progress/finished. Details: multiplayer.md
 
 ## Rendering
 
 Three.js mit ACESFilmicToneMapping, Emissive-Pads, additive Glows,
-Sternenfeld und Kamera-Shake bei Miss. Aufgeloest wird ueber
-ResizeObserver; dispose() raeumt Geometrien, Materialien und Texturen ab.
+Sternenfeld und Kamera-Shake bei Miss. Aufgelöst wird über
+ResizeObserver; dispose() räumt Geometrien, Materialien und Texturen ab.
+
+
+## Tests
+
+scripts/test-rhm.mjs baut ein synthetisches .rhm-ZIP und prüft
+parseRhm/chartFromRhm (Titel, Mapper, Schwierigkeit, Noten, Deflate,
+Dubletten, Dauer, Fehlerfaelle). Der Test nutzt nur Node-Bordmittel und
+natives Type-Stripping (Node 24 in der CI).

@@ -10,8 +10,8 @@ PulseGrid hat drei Ebenen des Vergleichens:
 - Die eigene Zeile ist hervorgehoben; bei unter 30 Leben wird der
   Balken rot und der Bildschirm vignettiert.
 - Technik: Der Host sammelt alle Statistiken (eigenes Spiel + progress-
-  Nachrichten der Gaeste), sortiert nach Score und sendet die Tabelle
-  an alle. Der Gast ergaenzt seine eigenen, freshesten Werte.
+  Nachrichten der Gäste), sortiert nach Score und sendet die Tabelle
+  an alle. Der Gast ergänzt seine eigenen, freshesten Werte.
 
 ## 2. Ergebnisrangliste nach dem Song
 
@@ -24,14 +24,14 @@ PulseGrid hat drei Ebenen des Vergleichens:
 
 - Nach **jeder** Runde (Solo und Multiplayer) wird das eigene Ergebnis
   in eine Top-10 geschrieben: Name, Score, Genauigkeit, Combo, Song, Datum.
-- Gespeichert unter dem localStorage-Schluel pulsegrid.leaderboard.v1.
+- Gespeichert unter dem localStorage-Schlüssel pulsegrid.leaderboard.v1.
 - Im Hauptmenu im Panel **Bestenliste** sichtbar; die ersten drei
-  Plaetze sind farblich markiert (Gold/Silber/Bronze).
-- **Loeschen**-Button leert die Liste; daneben zeigt der Footer das
+  Plätze sind farblich markiert (Gold/Silber/Bronze).
+- **Löschen**-Button leert die Liste; daneben zeigt der Footer das
   absolute beste Ergebnis (pulsegrid.best.v1).
 
 ## Datenschutz
 
 Alle Bestenlisten-Daten bleiben im lokalen Browser. Es gibt keine
 Server-Speicherung und keine Uebertragung von Namen an Dritte; im
-Multiplayer sichtbar ist nur der selbst gewaehlte Spielername.
+Multiplayer sichtbar ist nur der selbst gewählte Spielername.

@@ -2,9 +2,9 @@
 
 ## Grundprinzip
 
-PulseGrid ist ein 3x3-Rhythusspiel im Stil von Rhythia/Sound Space:
-Notes fallen als leuchtende Wurfel auf ein Grid aus neun Feldern.
-Triffst du ein Feld, sobald der Wurfel die Trefferlinie erreicht,
+PulseGrid ist ein 3x3-Rhythmusspiel im Stil von Rhythia/Sound Space:
+Notes fallen als leuchtende Würfel auf ein Grid aus neun Feldern.
+Triffst du ein Feld, sobald der Würfel die Trefferlinie erreicht,
 gibt es Punkte und Combo.
 
 ## Steuerung
@@ -43,7 +43,7 @@ Der Score wird mit Combo multipliziert: bis zu +150 % bei Combo 100+.
 ## Songs
 
 - **Neon Pulse** (eingebaut): 140 BPM, 32 Takte, ca. 55 Sekunden,
-  komplett per Web Audio synthetisiert – keine Fremd-Lizenz noetig.
+  komplett per Web Audio synthetisiert – keine Fremd-Lizenz nötig.
 - **Importierte Rhythia-Maps**: eigene Audiodatei + Notes aus der .rhm-Datei,
   siehe rhythia-import.md.
 

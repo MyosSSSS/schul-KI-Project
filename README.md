@@ -1,13 +1,13 @@
 # PulseGrid
 
-Ein Rhythia-inspiriertes 3x3-Rhythmusspiel fur den Browser – mit Multiplayer,
+Ein Rhythia-inspiriertes 3x3-Rhythmusspiel für den Browser – mit Multiplayer,
 Bestenliste und Import echter Rhythia-Maps (.rhm).
 
 ![Status](https://img.shields.io/badge/status-Schulprojekt-blue)
 
 ## Features
 
-- **3x3-Grid**: Fallende Wurfel auf neun Feldern, getippt per Tastatur, Maus oder Touch
+- **3x3-Grid**: Fallende Würfel auf neun Feldern, getippt per Tastatur, Maus oder Touch
 - **Multiplayer**: Serverlose Runde uber WebRTC/PeerJS, Host-Raum mit 5-stelligem Code
 - **Live-Rangliste im Song**: Wahrend des Songs sieht jeder, wer gerade vorn liegt
 - **Bestenliste**: Lokale Top-10 aller Runden (localStorage), plus Ergebnisrangliste nach jedem Song
@@ -19,7 +19,7 @@ Bestenliste und Import echter Rhythia-Maps (.rhm).
 
 1. [Node.js](https://nodejs.org) installieren (LTS reicht)
 2. Doppelklick auf **start.bat** – installiert beim ersten Mal die Abhangigkeiten,
-   startet den Dev-Server und offnet http://localhost:5173 im Browser
+   startet den Dev-Server und öffnet http://localhost:5173 im Browser
 
 Alternativ manuell:
 
@@ -48,7 +48,7 @@ Details: [docs/multiplayer.md](docs/multiplayer.md)
 
 1. Im Hauptmenu unter **Rhythia-Maps** auf **.rhm-Map importieren** klicken
 2. Eine echte Rhythia-Map auswahlen (.rhm – ein ZIP mit map-JSON und Audiodatei)
-3. Die Map erscheint in der Liste und lasst sich direkt solo spielen
+3. Die Map erscheint in der Liste und lässt sich direkt solo spielen
 
 Die importierte Map liegt **nur im Arbeitsspeicher**: Nach dem Neuladen der Seite
 ist sie weg. Details und Einschrankungen: [docs/rhythia-import.md](docs/rhythia-import.md)
@@ -66,6 +66,7 @@ ist sie weg. Details und Einschrankungen: [docs/rhythia-import.md](docs/rhythia-
 ~~~text
 index.html            UI-Markup (Screens: Menu, Lobby, Spiel, Ergebnis)
 start.bat             Windows-Schnellstart (npm install + Dev-Server + Browser)
+scripts/test-rhm.mjs  Automatischer Parser-Test für .rhm-Dateien (CI)
 src/main.ts           Einstiegspunkt
 src/ui/app.ts         Bildschirmlogik: Menu, Lobby, HUD, Live-Rangliste, Import
 src/game/             Engine, Renderer (Three.js), Chart-Generierung, Scoring
@@ -83,8 +84,18 @@ npm run build       # Produktions-Build nach dist/
 npm run typecheck   # TypeScript-Prufung
 ~~~
 
-Die CI (GitHub Actions) pruft bei jedem Push Typecheck und Build:
-[.github/workflows/ci.yml](.github/workflows/ci.yml)
+Zusätzlich gibt es einen Parser-Test für echte .rhm-Maps:
+
+~~~bash
+npm run test:rhm    # prüft den .rhm-Parser (Node 22.18+ oder 24)
+~~~
+
+Die CI (GitHub Actions) führt bei jedem Push auf main aus:
+npm install, npm run typecheck, npm run test:rhm und npm run build.
+Konfiguration: [.github/workflows/ci.yml](.github/workflows/ci.yml)
+
+Den jeweils letzten CI-Status (inklusive Logs) veröffentlicht die CI als
+ci-status.json auf dem Branch ci-status.
 
 ## Dokumentation
 

@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   build:
-    name: Typecheck & Build
+    name: Typecheck, Parser-Test & Build
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -19,7 +19,7 @@ jobs:
       - name: Node.js einrichten
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
 
       - name: Abhaengigkeiten installieren
         id: install
@@ -32,6 +32,11 @@ jobs:
         continue-on-error: true
         run: npm run typecheck > ci-typecheck.log 2>&1
 
+      - name: Rhythia-Parser testen
+        id: rtest
+        continue-on-error: true
+        run: npm run test:rhm > ci-rtest.log 2>&1
+
       - name: Build
         id: build
         if: steps.install.outcome == 'success' && steps.typecheck.outcome == 'success'
@@ -43,6 +48,7 @@ jobs:
         env:
           INSTALL: ${{ steps.install.outcome }}
           TYPECHECK: ${{ steps.typecheck.outcome }}
+          RTEST: ${{ steps.rtest.outcome }}
           BUILD: ${{ steps.build.outcome }}
           COMMIT: ${{ github.sha }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -55,11 +61,13 @@ jobs:
               commit: process.env.COMMIT,
               install: process.env.INSTALL,
               typecheck: process.env.TYPECHECK,
+              rtest: process.env.RTEST,
               build: process.env.BUILD,
               time: new Date().toISOString(),
               logs: {
                 install: read("ci-install.log"),
                 typecheck: read("ci-typecheck.log"),
+                rtest: read("ci-rtest.log"),
                 build: read("ci-build.log")
               }
             };
@@ -72,16 +80,17 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add ci-status.json
           git commit -q -m "ci: status for $COMMIT"
-          git push -q --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" ci-status
+          git push -q --force "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" ci-status
 
       - name: Ergebnis pruefen
         if: always()
         env:
           INSTALL: ${{ steps.install.outcome }}
           TYPECHECK: ${{ steps.typecheck.outcome }}
+          RTEST: ${{ steps.rtest.outcome }}
           BUILD: ${{ steps.build.outcome }}
         run: |
-          if [ "$INSTALL" != "success" ] || [ "$TYPECHECK" != "success" ] || [ "$BUILD" != "success" ]; then
-            echo "CI fehlgeschlagen: install=$INSTALL typecheck=$TYPECHECK build=$BUILD"
+          if [ "$INSTALL" != "success" ] || [ "$TYPECHECK" != "success" ] || [ "$RTEST" != "success" ] || [ "$BUILD" != "success" ]; then
+            echo "CI fehlgeschlagen: install=$INSTALL typecheck=$TYPECHECK rtest=$RTEST build=$BUILD"
             exit 1
           fi
