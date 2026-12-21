@@ -129,7 +129,7 @@ async function inflateRaw(data: Uint8Array): Promise<Uint8Array> {
   return new Uint8Array(buffer);
 }
 
-function extractEntry(bytes: Uint8Array, entries: ZipEntry[], wanted: string): Uint8Array | null {
+async function extractEntry(bytes: Uint8Array, entries: ZipEntry[], wanted: string): Promise<Uint8Array | null> {
   for (const entry of entries) {
     if (entry.name.toLowerCase() !== wanted) continue;
     const raw = bytes.subarray(entry.dataStart, entry.dataStart + entry.compSize);
@@ -208,10 +208,10 @@ export async function parseRhm(bytes: Uint8Array): Promise<ParsedRhm> {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   const entries = readEntries(view, bytes.byteLength);
 
-  const mapRaw = extractEntry(bytes, entries, "map");
+  const mapRaw = await extractEntry(bytes, entries, "map");
   if (!mapRaw) throw new Error("In der Map fehlt der 'map'-Eintrag.");
 
-  const audio = extractEntry(bytes, entries, "audio");
+  const audio = await extractEntry(bytes, entries, "audio");
   if (!audio) throw new Error("Die Map enthält keine Audiodatei.");
 
   const map = decodeMapJson(mapRaw);

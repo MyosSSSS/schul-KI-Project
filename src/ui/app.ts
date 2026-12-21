@@ -141,7 +141,7 @@ export class App {
 
     const mapInput = this.el<HTMLInputElement>("map-input");
     mapInput.addEventListener("change", () => {
-      const files = mapInput.files;
+      const files = mapInput.files ? Array.from(mapInput.files) : [];
       mapInput.value = "";
       void this.importMapFiles(files);
     });
@@ -298,8 +298,8 @@ export class App {
     this.beginRun(generateChart(randomSeed()), 3600);
   }
 
-  private async importMapFiles(files: FileList | null): Promise<void> {
-    if (!files || files.length === 0) return;
+  private async importMapFiles(files: File[]): Promise<void> {
+    if (files.length === 0) return;
     this.readName();
 
     let ctx: AudioContext;
@@ -310,7 +310,7 @@ export class App {
       return;
     }
 
-    for (const file of Array.from(files)) {
+    for (const file of files) {
       try {
         const bytes = new Uint8Array(await file.arrayBuffer());
         const parsed = await parseRhm(bytes);
