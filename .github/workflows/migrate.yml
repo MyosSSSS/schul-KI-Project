@@ -93,7 +93,7 @@ jobs:
               if path.as_posix().endswith("game/renderer.js"):
                   if 'from "three"' not in text:
                       raise SystemExit("three-Import in renderer.js nicht gefunden")
-                  text = text.replace('from "three"', 'from "../vendor/three.module.min.js"')
+                  text = text.replace('from "three"', 'from "../../vendor/three.module.min.js"')
 
               if path.as_posix().endswith("net/peer.js"):
                   pattern = re.compile(r'^import Peer(?:,\s*\{[^}]*\})?\s+from\s+"peerjs";\s*\n?', re.M)
