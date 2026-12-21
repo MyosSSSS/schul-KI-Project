@@ -4,9 +4,9 @@ PulseGrid kann echte Rhythia-Maps direkt im Browser lesen und spielbar machen.
 
 ## So geht's
 
-1. Hauptmenu -> Panel **Rhythia-Maps**
+1. Hauptmenü -> Panel **Rhythia-Maps**
 2. **.rhm-Map importieren** klicken und eine oder mehrere .rhm-Dateien wählen
-3. Die Map erscheint in der Liste (Titel, Länge, Note-Anzahl)
+3. Die Map erscheint in der Liste (Titel, Länge, Noten-Anzahl)
 4. **Spielen** startet die Map sofort solo
 
 ## Dateiformat
@@ -32,10 +32,10 @@ Importierte Maps werden **bewusst nicht gespeichert**:
 - Beim Neuladen der Seite ist die Map weg.
 - Es gibt keine Server-Speicherung und keinen Export.
 
-Das halte das Projekt schlank und vermeidet es, fremde Songs
+Das hält das Projekt schlank und vermeidet es, fremde Songs
 dauerhaft zu kopieren oder zu verteilen.
 
-## Einschrankungen
+## Einschränkungen
 
 - **Nur Solo**: Multiplayer läuft mit dem eingebauten Song, damit
   nicht fremde Audiodateien über das Netzwerk verschickt werden.
@@ -49,16 +49,17 @@ dauerhaft zu kopieren oder zu verteilen.
 
 ## Technische Details
 
-- Parser: src/game/rhm.ts (eigener ZIP-Reader über Central Directory,
+- Parser: src/game/rhm.js (eigener ZIP-Reader über Central Directory,
   Deflate via DecompressionStream, keine zusätzlichen Abhängigkeiten)
-- RAM-Liste: src/game/ramMaps.ts
-- Wiedergabe: src/audio/importedTrack.ts (AudioBufferSourceNode)
-- UI-Anbindung: src/ui/app.ts (importMapFiles, renderMapList, playImportedMap)
-
+- RAM-Liste: src/game/ramMaps.js
+- Wiedergabe: src/audio/importedTrack.js (AudioBufferSourceNode)
+- UI-Anbindung: src/ui/app.js (importMapFiles, renderMapList, playImportedMap)
+- Alles sind native Browser-ES-Module; die Dateien werden unverändert
+  vom PowerShell-Server ausgeliefert.
 
 ## Automatischer Test
 
-scripts/test-rhm.mjs baut im Speicher ein synthetisches .rhm-Archiv
+tests/test-rhm.mjs baut im Speicher ein synthetisches .rhm-Archiv
 (ZIP mit deflate-komprimiertem map-JSON, unkomprimiertem Audio und Cover)
 und prüft:
 
@@ -69,4 +70,11 @@ und prüft:
 - Fehlermeldungen bei zu kleinen Dateien, fehlendem Audio, leeren Maps
   und unbekanntem Komprimierungsverfahren
 
-Der Test läuft in der CI mit Node 24 über npm run test:rhm.
+Der Test nutzt ausschließlich Web-APIs (Blob, CompressionStream,
+DecompressionStream, Response, TextEncoder) und läuft mit Deno 2:
+
+~~~bash
+deno run tests/test-rhm.mjs
+~~~
+
+In der CI wird der Test bei jedem Push auf main ausgeführt.
