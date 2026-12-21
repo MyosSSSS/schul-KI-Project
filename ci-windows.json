@@ -1,0 +1,5 @@
+{
+    "commit":  "d7bc55efd253eb1334104c570652e7d6bc1a107d",
+    "smoke":  "success",
+    "log":  "Windows-Smoke-Test OK: Server liefert index.html, main.js, CSS, vendor-Dateien und 404 korrekt aus.\r\n--- Server-Ausgabe ---\r\n==========================================\r\n  PulseGrid Server laeuft\r\n  http://127.0.0.1:5188/\r\n  Beenden: dieses Fenster schliessen oder Strg+C\r\n==========================================\r\n"
+}
